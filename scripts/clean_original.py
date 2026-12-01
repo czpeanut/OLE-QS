@@ -47,6 +47,10 @@ REWRITE = {
 }
 BOOKMAP = {"第一冊": "國文1（必修）", "第二冊": "國文2（必修）", "第三冊": "國文3（必修）", "第四冊": "國文4（必修）", "第五冊": "國文5（必修）",
            "選修統整": "選修國文（古今閱讀與國寫統整）"}
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from original_rewrites import REWRITE_MORE  # noqa: E402
+
+REWRITE.update(REWRITE_MORE)
 EXT = re.compile(r"自動|永遠|完全沒有|毫無|一律|全部都|只能|不可能|強迫多數|湊足|詞彙貧乏")
 
 
@@ -79,6 +83,18 @@ def fix_text(s):
     return s
 
 
+ART = [(r"之主要表現(?:形式|特徵)(?=[，。；、）]|$)", ""), (r"相當(?=不|沒有|自動|無|零|一模|同化|十分)", ""),
+       (r"(?:十分|相當)相同", "相同")]
+
+
+def fix_opt(s, batch):
+    """第一冊／第二冊類題選項裡，先前剔除極端詞時留下的機械替換痕跡。"""
+    if batch != "full":
+        for p, v in ART:
+            s = re.sub(p, v, s)
+    return s
+
+
 def norm(r, batch):
     o = {"id": r["id"], "subject": r["subject"], "grade": r["grade"], "semester": r["semester"], "book": r["book"],
          "unit": r["unit"], "unit_title": r["unit_title"], "batch": batch}
@@ -89,7 +105,7 @@ def norm(r, batch):
         opts = [{"label": k, "content": v} for k, v in opts.items()]
     elif opts and isinstance(opts[0], str):
         opts = [{"label": chr(65 + i), "content": v} for i, v in enumerate(opts)]
-    o["options"] = [{"label": x["label"], "content": fix_text(x["content"])} for x in opts or []]
+    o["options"] = [{"label": x["label"], "content": fix_opt(fix_text(x["content"]), batch)} for x in opts or []]
     a = r["answer"]
     o["answer"] = a if isinstance(a, list) else (re.findall(r"[A-E]", a) if o["type"] in ("single", "multiple") else [a])
     o["stem"] = fix_text(r["stem"])
@@ -106,6 +122,19 @@ def norm(r, batch):
     else:
         o["difficulty"] = int(d)
     return o
+
+
+def trim_expl(expl, labels):
+    """改寫選項後，刪掉解說裡逐項評論到舊選項的句子。"""
+    pat = "|".join(labels)
+    keep = [ln for ln in expl.split("\n") if not re.match(r"^\s*[-•*]?\s*[（(]\s*(?:%s)\s*[）)]" % pat, ln)]
+    e = "\n".join(keep).strip()
+    m = re.search(r"故選\s*[（(][A-E][）)]。?", e)
+    if re.search(r"[（(]\s*(?:%s)\s*[）)]" % pat, e):
+        e = e[:m.end()] if m and not re.search(r"[（(]\s*(?:%s)\s*[）)]" % pat, e[:m.start()]) else re.split(r"[（(]\s*(?:%s)\s*[）)]" % pat, e)[0].rstrip("，；、 ") + "。"
+    elif m and re.search(r"[（(][A-E][）)]", e[m.end():]):
+        e = e[:m.end()]
+    return e
 
 
 def main():
@@ -135,9 +164,7 @@ def main():
             for x in r["options"]:
                 if x["label"] in rw:
                     x["content"] = rw[x["label"]]
-            m = re.search(r"故選\s*[（(][A-E][）)]。?", r["explanation"])
-            if m and re.search(r"[（(][A-E][）)]", r["explanation"][m.end():]):
-                r["explanation"] = r["explanation"][:m.end()]
+            r["explanation"] = trim_expl(r["explanation"], list(rw))
             st["手動改寫荒謬選項"] += 1
     # 難度5 但解說太短（未校準批次）→ 降為 3
     for r in rows:
@@ -156,9 +183,9 @@ def main():
     clean, pending = [], []
     for r in rows:
         why = []
-        if r["id"] in drop:
+        if r["id"] in drop and r["batch"] != "full":
             why.append("題幹骨架重複（換數字變形題）")
-        if r["subject"] in HUM and r["type"] == "single" and r["answer"] and r["id"] not in REWRITE:
+        if r["batch"] != "full" and r["subject"] in HUM and r["type"] == "single" and r["answer"] and r["id"] not in REWRITE:
             ans = r["answer"][0]
             bad = [x["label"] for x in r["options"] if x["label"] != ans and EXT.search(x["content"])]
             if bad:
@@ -166,7 +193,10 @@ def main():
         if re.search(r"[\x00-\x08\x0b\x0c\x0e-\x1f]", r["stem"] + r["explanation"] + "".join(x["content"] for x in r["options"])):
             why.append("仍有控制字元")
         if not r["explanation"].strip():
-            why.append("沒有解說")
+            if r["type"] == "essay" and re.search(r"評分|要點", json.dumps(r["answer"], ensure_ascii=False)):
+                r["explanation"] = "本題為簡答題，作答重點與評分標準見參考答案。"
+            else:
+                why.append("沒有解說")
         if r["type"] in ("single", "multiple") and any(x not in [o["label"] for o in r["options"]] for x in r["answer"]):
             why.append("答案不在選項內")
         if why:
