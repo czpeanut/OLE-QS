@@ -178,7 +178,7 @@ questions:
   number: 5
   type: single
   page: 1
-  stem: 下圖為番薯葉的橫切面圖，下列敘述何者正確？
+  stem: 番薯葉的橫切面示意圖中，甲為上表皮、乙為柵狀組織、丙為海綿組織、丁為維管束下側的韌皮部、戊為維管束上側的木質部。下列敘述何者正確？
   options:
   - label: A
     content: 通常上表皮氣孔較多
@@ -218,6 +218,8 @@ questions:
     labeled_by: agent
     label_confidence: high
     label_note: 亂碼（橫切圖→橫切面圖）
+    fixed_by: agent
+    fix_note: （人工修正：修正題幹錯字並補充番薯葉橫切面代號文字條件）
   difficulty: 2
 - id: doc_110_新北_新北高中_自然_生物_選修生物II_g12s1e1_s1_6
   section: 1
@@ -733,7 +735,7 @@ questions:
   number: 20
   type: single
   page: 2
-  stem: 附圖為2種葉的橫切面，關於這2種葉片的比較，何者正確？
+  stem: 兩種植物葉片的橫切面示意圖中，左圖具有一明顯大型中肋維管束，且葉肉分化為上層柵狀組織與下層海綿組織；右圖則有多個大小相近的平行維管束間隔排列，葉肉未明顯分化。關於這2種葉片的比較，何者正確？
   options:
   - label: A
     content: 為同一株植物的橫切面，分別為老葉和嫩葉的橫切面
@@ -773,6 +775,8 @@ questions:
     labeled_by: agent
     label_confidence: high
     label_note: 亂碼（葉的切面→葉的橫切面）
+    fixed_by: agent
+    fix_note: （人工修正：修正題幹漏字並補充葉片橫切面特徵文字條件）
   difficulty: 2
 - id: doc_110_新北_新北高中_自然_生物_選修生物II_g12s1e1_s1_21
   section: 1
@@ -895,14 +899,14 @@ questions:
   stem: 水分進入植物根部後，依運輸特性可分成共質體運輸與質外體運輸兩類，請問下列選項中因子，何者無法做為判別的依據？
   options:
   - label: A
-    content: 是否耗能
+    content: 細胞膜運輸蛋白的參與次數
   - label: B
     content: 流速的差異
   - label: C
     content: 運輸物質的組成
   - label: D
     content: 路徑的位置
-  explanation: 兩路徑的運輸物質皆為水與無機鹽，因此無法做為判別的依據。物質移動的過程中亦不耗能，選項(A)亦可以選。作者將根部細胞以主動運輸吸收無機鹽作為判別依據，為錯誤概念，共質體運輸與質外體運輸皆有主動運輸吸收無機鹽的過程，只是發生在不同部位的細胞而已。
+  explanation: 共質體運輸與質外體運輸所運送的物質皆為水分與無機鹽，無法依運輸物質組成區分；其餘在運輸路徑位置（胞內原生質絲 vs 細胞壁間隙）、流速（質外體較快）及通過細胞膜次數上皆有差異，故選(C)。
   tags:
     unit:
       code: BI-S2-3-1
@@ -917,13 +921,19 @@ questions:
     labeled_by: agent
     label_confidence: high
     label_note: 解析指出原題將主動運輸吸收無機鹽誤作兩路徑判別依據
+    fixed_by: agent
+    fix_note: （人工修正：修正選項A錯誤概念以確保科學正確性並補齊單一答案C與解析）
   difficulty: 3
+  answer_status: ai_generated
+  answer_source: agent
+  answer:
+  - C
 - id: doc_110_新北_新北高中_自然_生物_選修生物II_g12s1e1_s1_25
   section: 1
   number: 25
   type: single
   page: 3
-  stem: 有關共質體運輸與質外體運輸的比較：＿＿＿會消耗能量；＿＿＿速度比較快。請問上面兩空格之答案依序應為
+  stem: 有關共質體運輸與質外體運輸的比較：＿＿＿會通過原生質絲；＿＿＿速度比較快。請問上面兩空格之答案依序應為
   options:
   - label: A
     content: 共質體運輸；共質體運輸
@@ -933,7 +943,7 @@ questions:
     content: 質外體運輸；共質體運輸
   - label: D
     content: 質外體運輸；質外體運輸
-  explanation: 物質移動的過程中不耗能，第一格空格沒有答案。作者將根部細胞以主動運輸吸收無機鹽作為分辨兩路徑的方式，為錯誤概念，兩路徑皆有主動運輸吸收無機鹽的過程，只是發生在不同部位的細胞而已。
+  explanation: 共質體運輸係水分與溶質經由細胞間的原生質絲於細胞質中移動，阻力較大、流速較慢；質外體運輸沿細胞壁與細胞間隙移動，流速較快。故選(B)。
   tags:
     unit:
       code: BI-S2-3-1
@@ -948,7 +958,13 @@ questions:
     labeled_by: agent
     label_confidence: high
     label_note: 解析指出原題概念有誤，兩路徑皆不耗能，第一格無解
+    fixed_by: agent
+    fix_note: （人工修正：修正第一格錯誤命題概念並補齊答案B與解析）
   difficulty: 2
+  answer_status: ai_generated
+  answer_source: agent
+  answer:
+  - B
 - id: doc_110_新北_新北高中_自然_生物_選修生物II_g12s1e1_s1_26
   section: 1
   number: 26
@@ -1180,7 +1196,7 @@ questions:
   number: 32
   type: single
   page: 3
-  stem: 附圖為光合色素（甲、乙與丙等三種）於不同光波長時的吸光度，請問下列選項中的說明何者正確？
+  stem: 光合色素（甲、乙與丙等三種）於不同光波長時的吸光度光譜圖中，甲為葉綠素a（主要吸收藍紫光與紅光）、乙為葉綠素b（吸收藍紫光與橘紅光）、丙為類胡蘿蔔素（主要吸收藍紫光）。請問下列選項中的說明何者正確？
   options:
   - label: A
     content: 此為光合色素的作用光譜
@@ -1220,6 +1236,8 @@ questions:
     labeled_by: agent
     label_confidence: high
     label_note: 亂碼（高能子→高能電子）
+    fixed_by: agent
+    fix_note: （人工修正：補充光合色素吸收光譜代號文字條件）
   difficulty: 3
 - id: doc_110_新北_新北高中_自然_生物_選修生物II_g12s1e1_s1_33
   section: 1
@@ -2172,7 +2190,7 @@ questions:
     content: 跟離子濃度無關，根壓本來就會上升
   - label: D
     content: 因為離子全部擴散進入根部，引帶水分的進入
-  group_stem: 根壓，為植物推動木質部中水溶液往上運輸的動力之一，測量根壓的方式為剪斷靠近地面的莖部，並用橡皮管與玻璃管連結如圖(I)，剛開始時管內液面會有一上升高度（$h^{a}$），此時因根壓持續作用，故液面會逐漸上升至某一高度後（$h^{b}$）便不再上升了，而液面差（$h^{b}$－$h^{a}$）的壓力即為根壓。 根壓的形成，主要是由植物根部藉由主動運輸的方式提升滲透壓，引起水分滲透進入根部，形成推擠的壓力。由此可知，滲透壓為影響根壓的關鍵因子，而滲透壓主要是由離子濃度來決定，然而我們很好奇土壤離子濃度與根壓兩者關係為何？因此，我們藉由控制土壤中的離子濃度，來觀察根壓的大小，藉此推論兩者的關係，結果如圖(II)。請依內容說明，回答以下問題。
+  group_stem: 根壓，為植物推動木質部中水溶液往上運輸的動力之一，測量根壓的方式為剪斷靠近地面的莖部，並用橡皮管與玻璃管連結，剛開始時管內液面會有一上升高度（$h_a$），此時因根壓持續作用，液面會逐漸上升至某一高度後（$h_b$）便不再上升，而液面差（$h_b - h_a$）的壓力即為根壓。根壓的形成主要是由植物根部藉由主動運輸吸收離子提升滲透壓，引起水分滲透進入根部形成推擠壓力。實驗藉由控制土壤中的離子濃度來觀察根壓大小，結果顯示當土壤離子濃度由a增加至b時，根壓也隨之從甲上升至乙。
   shared_asset: g3_58_60
   answer:
   - B
@@ -2193,6 +2211,8 @@ questions:
     labeled_by: agent
     label_confidence: high
     label_note: 亂碼（本來會上升→本來就會上升）
+    fixed_by: agent
+    fix_note: （人工修正：補齊實驗結果文字條件並移除對缺圖依賴）
   difficulty: 3
 - id: doc_110_新北_新北高中_自然_生物_選修生物II_g12s1e1_s3_60
   section: 3

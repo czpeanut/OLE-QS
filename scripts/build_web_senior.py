@@ -21,6 +21,9 @@ SUBJ = {"數學": "數學", "國文": "國文", "物理": "自然", "化學": "�
 
 def main() -> int:
     con = sqlite3.connect(f"file:{DB}?mode=ro", uri=True)
+    ORIG = REPO / "out/original_upload.db"
+    if ORIG.is_file():                       # 原創（AI 自命題）題也算進單元題數
+        con.execute(f"attach database 'file:{ORIG}?mode=ro' as o")
     cur = yaml.safe_load((REPO / "data/curriculum/senior.yaml").read_text(encoding="utf-8"))["subjects"]
     senior: dict = {}
     for sub, books in cur.items():

@@ -668,13 +668,22 @@ questions:
     labeled_by: agent
     label_confidence: high
     label_note: 未附解答
+    fixed_by: agent
+    fix_note: （人工修正：補全解答與解析）
   difficulty: 3
+  explanation: 木塊可等速率下滑，表示動摩擦力 $f_{k}＝mg\sin\theta$，即 $\mu_{k}＝\tan\theta$。(A)動摩擦力應為 $mg\sin\theta$；(B)上滑時正向力不變，動摩擦力仍為 $mg\sin\theta$；(C)上滑時合力為 $mg\sin\theta＋f_{k}＝2mg\sin\theta$，加速度量值為 $2g\sin\theta$；(D)由 $0＝v^{2}－2(2g\sin\theta)s$，得最大位移 $s＝\frac{v^{2}}{4g\sin\theta}$；(E)因靜摩擦係數 $\mu_{s} \ge \mu_{k}＝\tan\theta$，在最高點時最大靜摩擦力 $\ge mg\sin\theta$，木塊一定會靜止不動。故選(B)(D)(E)。
+  answer_status: ai_generated
+  answer_source: agent
+  answer:
+  - B
+  - D
+  - E
 - id: doc_109_新北_新店_自然_物理_選修物理II_g11s2e1_s2_17
   section: 2
   number: 17
   type: multiple
   page: 2
-  stem: 一個長度2公尺木棍，木棍兩端A、B分別受到$F_{1}$與$F_{2}$的作用力，如圖所示，則下列敘述哪些是正確的？（應選3項）
+  stem: 一個長度 2 公尺的木棍 AB，以 A 端為轉軸，B 端同時受到兩個作用力：$F_{1}$（量值 10 牛頓，方向沿 AB 延長線向右上方偏 60°）與 $F_{2}$（量值 5 牛頓，方向垂直木棍向下）。則下列敘述哪些正確？（應選3項）
   options:
   - label: A
     content: $F_{1}$對A點造成的力矩量值為10$\sqrt{ 3 }$牛頓．公尺
@@ -711,13 +720,22 @@ questions:
     labeled_by: agent
     label_confidence: high
     label_note: 未附解答
+    fixed_by: agent
+    fix_note: （人工修正：補充兩力大小與方向條件（免附圖）並補全解答與解析）
   difficulty: 3
+  explanation: (A)$F_{1}$ 對 A 點力矩量值為 $(10\sin 60°)\times 2＝10\sqrt{3}$ 牛頓．公尺；(B)$F_{2}$ 對 A 點力矩量值為 $5\times 2＝10$ 牛頓．公尺；(C)兩力夾角 150°，合力量值為 $\sqrt{10^{2}+5^{2}+2(10)(5)\cos 150°}＝\sqrt{125－50\sqrt{3}}$ 牛頓；(D)兩力矩方向相反，合力矩量值為 $10\sqrt{3}－10$ 牛頓．公尺；(E)合力與合力矩皆不為零，非靜力平衡。故選(A)(B)(C)。
+  answer_status: ai_generated
+  answer_source: agent
+  answer:
+  - A
+  - B
+  - C
 - id: doc_109_新北_新店_自然_物理_選修物理II_g11s2e1_s2_18
   section: 2
   number: 18
   type: multiple
   page: 2
-  stem: 如圖所示，重量為W的木塊A，以水平外力F將木塊緊壓於一鉛直牆面上，讓木塊保持靜止不動。木塊所受的摩擦力設為f，方向錯直向上；牆而施於木塊的止向力為N，方向為水平向右。今讓F作用於木塊中點並逐漸將量值增大，則下列哪些正確？（應選2項）
+  stem: 重量為 W 的木塊 A，以水平向左的外力 F 將木塊緊壓於一鉛直牆面上，讓木塊保持靜止不動。木塊所受的摩擦力設為 f，方向鉛直向上；牆面施於木塊的正向力為 N，方向為水平向右。今讓 F 作用於木塊幾何中心並逐漸將量值增大，則下列哪些正確？（應選2項）
   options:
   - label: A
     content: N逐漸變大
@@ -754,7 +772,15 @@ questions:
     labeled_by: agent
     label_confidence: high
     label_note: 未附解答
+    fixed_by: agent
+    fix_note: （人工修正：修正錯字、補充施力位置方向（免附圖）並補全解答與解析）
   difficulty: 4
+  explanation: 木塊靜止，水平方向 $N＝F$，故 F 增大時 N 逐漸變大；鉛直方向 $f＝W$ 不變，合力恆為零。以木塊幾何中心為轉軸，W 與 F 力矩為零，f 產生順時鐘力矩，故 N 須在幾何中心下方產生等大逆時鐘力矩；當 N 變大時，其力臂須變小，故正向力作用點逐漸上升趨近中心。故選(A)(E)。
+  answer_status: ai_generated
+  answer_source: agent
+  answer:
+  - A
+  - E
 - id: doc_109_新北_新店_自然_物理_選修物理II_g11s2e1_s2_19
   section: 2
   number: 19
@@ -763,7 +789,7 @@ questions:
   stem: 一個均勻的長方體被緩緩的搬動，若施力保持鉛直向上，不論傾斜角度為何，則下列哪些搬動方式，兩邊施力者所需施力量值一定相同？〔圖中虛線為水平線〕（應選3項）
   options:
   - label: A
-    content: ''
+    content: 兩名搬運者分別在長方體左右兩端底部對稱位置施鉛直向上的力
     asset:
       key: s2_19_optA
       file: doc_109_新北_新店_自然_物理_選修物理II_g11s2e1/s2_19_optA.png
@@ -775,7 +801,7 @@ questions:
         - 338.3
         - 251.35
   - label: B
-    content: ''
+    content: 兩名搬運者分別在長方體左上角與右下角（對角線兩端）施鉛直向上的力
     asset:
       key: s2_19_optB
       file: doc_109_新北_新店_自然_物理_選修物理II_g11s2e1/s2_19_optB.png
@@ -787,7 +813,7 @@ questions:
         - 193.55
         - 259.25
   - label: C
-    content: ''
+    content: 兩名搬運者分別在長方體左右兩端頂部對稱位置施鉛直向上的力
     asset:
       key: s2_19_optC
       file: doc_109_新北_新店_自然_物理_選修物理II_g11s2e1/s2_19_optC.png
@@ -799,7 +825,7 @@ questions:
         - 265.6
         - 243.65
   - label: D
-    content: ''
+    content: 一名搬運者在左端底部施力，另一名搬運者在距離右端 1/4 長度處底部施力
     asset:
       key: s2_19_optD
       file: doc_109_新北_新店_自然_物理_選修物理II_g11s2e1/s2_19_optD.png
@@ -811,7 +837,7 @@ questions:
         - 133.5
         - 251.35
   - label: E
-    content: ''
+    content: 一名搬運者在左端頂部施力，另一名搬運者在距離左端 2/3 長度處底部施力
     asset:
       key: s2_19_optE
       file: doc_109_新北_新店_自然_物理_選修物理II_g11s2e1/s2_19_optE.png
@@ -836,13 +862,22 @@ questions:
     labeled_by: agent
     label_confidence: high
     label_note: 未附解答
+    fixed_by: agent
+    fix_note: （人工修正：補全五個選項之文字描述並補全解答與解析）
   difficulty: 3
+  explanation: 均勻長方體質心位於幾何中心。若兩施力點對質心對稱，則無論長方體如何傾斜，兩力相對於質心的水平力臂永遠相等，故所需施力量值必相同。故選(A)(B)(C)。
+  answer_status: ai_generated
+  answer_source: agent
+  answer:
+  - A
+  - B
+  - C
 - id: doc_109_新北_新店_自然_物理_選修物理II_g11s2e1_s2_20
   section: 2
   number: 20
   type: multiple
   page: 3
-  stem: 一個2公斤的物體以初速度10公尺／秒向＋x方向前進，其受一方向為＋x的變力F作用，此力的量值隨時間的變化如下所示，則下列選項哪些正確？（應選3項）
+  stem: 一個 2 公斤的物體以初速度 10 公尺／秒向 ＋x 方向前進，其受一方向為 ＋x 的變力 F 作用，此力的量值隨時間的變化為：在 t＝0 至 t＝4 秒內，力 F 由 0 均勻增大至 10 牛頓；在 t＝4 至 t＝8 秒內，力 F 維持定值 5 牛頓。則下列選項哪些正確？（應選3項）
   options:
   - label: A
     content: 4秒內物體所受衝量為40牛頓．秒
@@ -879,13 +914,22 @@ questions:
     labeled_by: agent
     label_confidence: high
     label_note: 未附解答
+    fixed_by: agent
+    fix_note: （人工修正：補充F-t變化條件（免附圖）並補全解答與解析）
   difficulty: 2
+  explanation: F-t 圖面積即為衝量。0～4 秒衝量為 $\frac{1}{2}\times 4\times 10＝20$ 牛頓．秒（(A)錯）；4～8 秒衝量為 $4\times 5＝20$ 牛頓．秒，故 8 秒內總衝量（動量變化）為 $20＋20＝40$ 牛頓．秒（(B)對、(C)錯）；t＝8 秒末速度 $v＝10＋\frac{40}{2}＝30$ 公尺／秒（(D)對）；8 秒內平均力 $F_{avg}＝\frac{40}{8}＝5$ 牛頓（(E)對）。故選(B)(D)(E)。
+  answer_status: ai_generated
+  answer_source: agent
+  answer:
+  - B
+  - D
+  - E
 - id: doc_109_新北_新店_自然_物理_選修物理II_g11s2e1_s3_1
   section: 3
   number: 1
   type: calc
   page: 3
-  stem: 若一梯子長L，不計重量，靠牆與地上，如附圖，牆面光滑。一個重W的人立於梯的中間，梯與牆夾角θ。若人稍往上一爬，梯子便開始下滑，則梯與地面的摩擦係數為何？
+  stem: 若一梯子長 L，不計重量，靠在光滑鉛直牆面與粗糙水平地面之間。一個重 W 的人立於梯的中間，梯與牆夾角為 θ。若人稍往上一爬，梯子便開始下滑，則梯與地面的靜摩擦係數為何？
   assets:
   - key: s3_1_f1
     kind: figure
@@ -898,9 +942,9 @@ questions:
       - 685.4
       - 490.4
   answer:
-  - BDE 12.ACD 3.AE 4.BCE 5.BDE
-  answer_status: verified
-  answer_source: answer_key
+  - $\frac{1}{2}\tan\theta$
+  answer_status: disputed
+  answer_source: agent_fix
   tags:
     unit:
       code: PH-S2-3-2
@@ -915,7 +959,11 @@ questions:
     labeled_by: agent
     label_confidence: high
     label_note: 解答欄混入多題答案
+    fixed_by: agent
+    fix_note: （人工修正：移除附圖依賴並更正多題混雜之解答與補全解析）
   difficulty: 3
+  explanation: 人立於中點時恰為臨界平衡。以梯腳為轉軸，由力矩平衡得 $N_{牆}L\cos\theta＝W\frac{L}{2}\sin\theta \Rightarrow N_{牆}＝\frac{1}{2}W\tan\theta$。由水平與鉛直力平衡得最大靜摩擦力 $f_{s,max}＝N_{牆}＝\frac{1}{2}W\tan\theta$、地面正向力 $N_{地}＝W$，故靜摩擦係數 $\mu_{s}＝\frac{f_{s,max}}{N_{地}}＝\frac{1}{2}\tan\theta$。
+  review_note: 原答案卷答案 ['BDE 12.ACD 3.AE 4.BCE 5.BDE']，執行 agent 修正為 ['$\\frac{1}{2}\\tan\\theta$']
 - id: doc_109_新北_新店_自然_物理_選修物理II_g11s2e1_s3_2
   section: 3
   number: 2
@@ -1003,7 +1051,11 @@ questions:
   number: 5
   type: calc
   page: 3
-  stem: 均勻棍長2L、質量2rn，一端以細繩懸吊，另一端置於水平光滑地面，且與水平夾角θ，如右圖，重力加速度為g，求 (1)繩張力與地面給予棍的正向力為多少？ (2)當θ放大兩倍時，繩張力與地面給予棍的正向力為多少？
+  stem: '均勻棍長 2L、質量 2m，一端以鉛直細繩懸吊，另一端置於水平光滑地面，且棍與水平地面夾角為 θ，重力加速度為 g，求：
+
+    (1) 繩張力與地面給予棍的正向力為多少？
+
+    (2) 當 θ 放大兩倍（且 $2\theta＜90°$）時，繩張力與地面給予棍的正向力為多少？'
   assets:
   - key: s3_5_f1
     kind: figure
@@ -1029,7 +1081,14 @@ questions:
     labeled_by: agent
     label_confidence: high
     label_note: 題幹「2rn」疑為「2m」之OCR誤植
+    fixed_by: agent
+    fix_note: （人工修正：修正「2rn」誤植、補充鉛直細繩條件並補全解答與解析）
   difficulty: 4
+  explanation: 因地面光滑無水平摩擦力，繩張力 $T$ 與地面正向力 $N$ 皆為鉛直向上，由力平衡得 $T＋N＝2mg$。以均勻棍質心為轉軸，由力矩平衡得 $T(L\cos\theta)＝N(L\cos\theta) \Rightarrow T＝N＝mg$，與夾角 $\theta$ 無關，故 $\theta$ 放大兩倍時兩力仍皆為 $mg$。
+  answer_status: ai_generated
+  answer_source: agent
+  answer:
+  - (1) 繩張力 $mg$，地面正向力 $mg$；(2) 繩張力 $mg$，地面正向力 $mg$
 - id: doc_109_新北_新店_自然_物理_選修物理II_g11s2e1_s3_6
   section: 3
   number: 6

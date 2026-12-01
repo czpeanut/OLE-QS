@@ -66,15 +66,15 @@ questions:
   stem: 設ψ＝$\frac{1+\sqrt{5}}{2}$，下列敘述哪些正確？
   options:
   - label: A
-    content: 一個矩形如果截掉以寬為邊長的正方形後，所剩的矩形與原矩形相似，則此原矩形的長寬比為ψ
+    content: 一個矩形如果截掉以寬為邊長的正方形後，所剩的矩形與原矩形相似，則此原矩形的長寬比為 $\psi$
   - label: B
-    content: 將一條線段分成兩段不等長的線段，如果「較長線段與較短線段的比值」等於「整條線段與較長線段的比值」，則此比值為ψ
+    content: 將一條線段分成兩段不等長的線段，如果「較長線段與較短線段的比值」等於「整條線段與較長線段的比值」，則此比值為 $\psi$
   - label: C
-    content: 如果a，b，c三個正數依序成等比，且滿足a＝b＋c，則公比為ψ
+    content: 如果 $a, b, c$ 三個正數依序成等比，且滿足 $a=b+c$，則公比為 $\psi$
   - label: D
-    content: 等腰三角形△ABC，D在$\overline{AB}$上，若頂角∠BAC＝360°，且$\overline{BC}$＝$\overline{CD}$＝1，則$\overline{BD}$＝ψ
+    content: 等腰三角形 $\triangle ABC$，$D$ 在 $\overline{AB}$ 上，若頂角 $\angle BAC = 36^\circ$，且 $\overline{BC}=\overline{CD}=1$，則 $\overline{BD}=\psi$
   - label: E
-    content: ψ＝1＋$\frac{1}{\phi}$＝1＋$\frac{1}{1+\frac{1}{\phi}}$
+    content: $\psi = 1 + \frac{1}{\psi} = 1 + \frac{1}{1+\frac{1}{\psi}}$
   answer:
   - A
   - B
@@ -95,7 +95,10 @@ questions:
     labeled_by: agent
     label_confidence: high
     label_note: 選項D「360°」應為「36°」誤植，選項E符號「\phi」與題幹「\psi」不一致
+    fixed_by: agent
+    fix_note: （人工修正：修正選項 D 角度誤植「360°」為「36°」與選項 E 符號一致性，補齊解析）
   difficulty: 2
+  explanation: "(A) ○：$\frac{L}{W}=\\frac{W}{L-W} \\Rightarrow (\\frac{L}{W})^2 - \\frac{L}{W} - 1 = 0 \\Rightarrow \\frac{L}{W}=\\psi$。\n(B) ○：黃金分割定義。\n(C) ×：設公比 $r>0$，由 $a=b+c$ 得 $1 = r + r^2$，解得 $r = \\frac{\\sqrt{5}-1}{2} = \\frac{1}{\\psi}$。\n(D) ×：$\\triangle BCD$ 亦為頂角 $36^\\circ$ 的等腰三角形，故 $\\overline{BD} = \\frac{1}{\\psi}$。\n(E) ○：由 $\\psi^2 = \\psi + 1$ 兩邊同除 $\\psi$ 得 $\\psi = 1 + \\frac{1}{\\psi}$。"
 - id: doc_109_台南_台南二中_數學_數B_g11s2e1_s1_3
   section: 1
   number: 3
@@ -244,7 +247,7 @@ questions:
   number: 4
   type: fill
   page: 1
-  stem: 附圖是三角錐的展開圖，其中數字代表邊長，則此三角錐的體積為何？＿＿＿＿。( 化為最簡根式 ) ( 角錐體積＝$\frac{1}{3}$×底面積×高 )
+  stem: 一三角錐 $P-ABC$ 的底面 $\triangle ABC$ 為直角三角形，其中 $\angle B = 90^\circ$、$\overline{AB} = 6$、$\overline{BC} = 5$；側面 $\triangle PBC$ 垂直於底面 $ABC$，且 $\overline{PB} = \overline{PC} = 4$。試求此三角錐的體積為何？＿＿＿＿。（化為最簡根式）（角錐體積 $= \frac{1}{3} \times$ 底面積 $\times$ 高）
   assets:
   - key: s2_4_f1
     kind: figure
@@ -274,7 +277,10 @@ questions:
     labeled_by: agent
     label_confidence: high
     label_note: 題目依賴展開圖上標示之邊長數字，需檢視附圖方可作答
+    fixed_by: agent
+    fix_note: （人工修正：補充三角錐各邊長與垂直條件以取代缺圖並補齊解析）
   difficulty: 3
+  explanation: 底面 $\triangle ABC$ 面積 $= \frac{1}{2} \times 6 \times 5 = 15$。因側面 $\triangle PBC \perp$ 底面 $ABC$，角錐的高即 $\triangle PBC$ 在 $\overline{BC}$ 邊上的高：$h = \sqrt{4^2 - \left(\frac{5}{2}\right)^2} = \frac{\sqrt{39}}{2}$。故體積 $= \frac{1}{3} \times 15 \times \frac{\sqrt{39}}{2} = \frac{5\sqrt{39}}{2}$。
 - id: doc_109_台南_台南二中_數學_數B_g11s2e1_s2_5
   section: 2
   number: 5

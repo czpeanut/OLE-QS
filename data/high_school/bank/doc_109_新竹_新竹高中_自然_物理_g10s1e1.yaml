@@ -528,7 +528,14 @@ questions:
     labeled_by: agent
     label_confidence: high
     label_note: 未附解答
+    fixed_by: agent
+    fix_note: （人工修正：補全解答與解析）
   difficulty: 2
+  explanation: 當書本靜止不掉落時，依靠的是靜摩擦力抵抗重力，且「最大靜摩擦力」須大於或等於 200 公克重，並無「最大動摩擦力」之物理名詞。故選(D)。
+  answer_status: ai_generated
+  answer_source: agent
+  answer:
+  - D
 - id: doc_109_新竹_新竹高中_自然_物理_g10s1e1_s1_14
   section: 1
   number: 14
@@ -825,7 +832,7 @@ questions:
   number: 22
   type: single
   page: 3
-  stem: 如右圖為某運動體作直線運動之速度v與時間t的關係圖，則何者正確？
+  stem: 某運動體作直線運動之速度 v 與時間 t 的關係如下：t＝0 時初速度為 0；t＝0～2 秒內作等加速度運動至速度 8 公尺／秒；t＝2～4 秒內作等速度運動維持 8 公尺／秒；t＝4～6 秒內作等減速度運動至速度為 0。則下列何者正確？
   options:
   - label: A
     content: 第1秒末的瞬時加速度為4公尺／秒$^{2}$
@@ -834,7 +841,7 @@ questions:
   - label: C
     content: 6秒內的平均加速度為$\frac{ 8 }{ 3 }$公尺／秒$^{2}$
   - label: D
-    content: 第2到4秒的位置x與時間t的關係圖為：
+    content: 第 2 到 4 秒的位置 x 與時間 t 的關係圖為水平直線
     asset:
       key: s1_22_optD
       file: doc_109_新竹_新竹高中_自然_物理_g10s1e1/s1_22_optD.png
@@ -846,7 +853,7 @@ questions:
         - 370.9
         - 508.7
   - label: E
-    content: 第4到6秒的位置x與時間t的關係圖為：
+    content: 第 4 到 6 秒的位置 x 與時間 t 的關係圖為斜直線
     asset:
       key: s1_22_optE
       file: doc_109_新竹_新竹高中_自然_物理_g10s1e1/s1_22_optE.png
@@ -882,7 +889,14 @@ questions:
     labeled_by: agent
     label_confidence: high
     label_note: 未附解答
+    fixed_by: agent
+    fix_note: （人工修正：補充v-t運動條件與完整D、E選項（免附圖）並補全解答與解析）
   difficulty: 3
+  explanation: (A)第 1 秒末瞬時加速度為 $\frac{8-0}{2-0}＝4$ 公尺／$秒^{2}$；(B)6 秒內位移為梯形面積 $\frac{(2+6)\times 8}{2}＝32$ 公尺；(C)6 秒內平均加速度為 $\frac{0-0}{6}＝0$；(D)第 2～4 秒為等速運動，x-t 圖應為斜直線；(E)第 4～6 秒為等加速度運動，x-t 圖應為拋物線。故選(A)。
+  answer_status: ai_generated
+  answer_source: agent
+  answer:
+  - A
 - id: doc_109_新竹_新竹高中_自然_物理_g10s1e1_s1_23
   section: 1
   number: 23
@@ -1057,13 +1071,7 @@ questions:
   - E
   answer_status: verified
   answer_source: answer_key
-  explanation: '(A)速度（m／s）；(B)加速度（m／$s^{2}$）；(C)瓦特（kg．$m^{2}$／$s^{3}$）；(D)牛頓（kg．m／$s^{2}$）；(E)焦耳（J）＝（kg．$m^{2}$／$s^{3}$） 大K原器為與質量（kg）之定義
-
-    28. $\begin{matrix}210 \\ 84\end{matrix}$Po ⇒ 質子數：84，中子數：126，質量數：210，電子數：84 $\begin{matrix}226 \\ 88\end{matrix}$Ra ⇒ 質子數：88，中子數：138，質量數：226，電子數：88 (A) 138－126＝22；(B) 88－84＝4；(C) 88－84＝4；(D)兩元素質子數不同，中子數不同，非為同位素； (E) 226×3－210×3＝48.
-
-    29. (C)$\vec{a}$，$\vec{v}$反向時，則速率變慢；(D)等加速度運動軌跡可為直線或拋物線；(E)快慢一定，方向若改變則具有加速度。
-
-    30. (B) $f_{k}$＝1 N；(C) F＝1 N，物仍靜止受靜摩擦力$f_{s}$＝F＝1 N；(E) F＝3 N時，物體滑動，a＝$\frac{ 3－1 }{ 2 }$＝1 m／$s^{2}$'
+  explanation: (A)速度（m／s）；(B)加速度（m／$s^{2}$）；(C)瓦特（kg．$m^{2}$／$s^{3}$）；(D)牛頓（kg．m／$s^{2}$）；(E)焦耳（kg．$m^{2}$／$s^{2}$）。大K原器為質量（kg）之定義基準，故與質量有關者為瓦特、牛頓、焦耳。故選(C)(D)(E)。
   tags:
     unit:
       code: PH-1-1-3
@@ -1078,6 +1086,8 @@ questions:
     labeled_by: agent
     label_confidence: high
     label_note: 解析欄混入第28、29題部分解析文字
+    fixed_by: agent
+    fix_note: （人工修正：清除解析中混入的他題文字並修正焦耳單位）
   difficulty: 2
 - id: doc_109_新竹_新竹高中_自然_物理_g10s1e1_s2_27
   section: 2

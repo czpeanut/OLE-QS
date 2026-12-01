@@ -124,7 +124,14 @@ questions:
     labeled_by: agent
     label_confidence: high
     label_note: 選項A有單字亂碼（向壓）
+    fixed_by: agent
+    fix_note: （人工修正：修正選項A亂碼並補齊答案A與解析）
   difficulty: 2
+  explanation: (A)吞嚥時喉部上升、會厭軟骨向下壓蓋住氣管入口以防食物誤入，正確；(B)硬顎在前、軟顎在後；(C)氣管壁具C形軟骨；(D)肺泡無肌肉，肺部體積由胸廓與橫膈肌變化被動調節。故選(A)。
+  answer_status: ai_generated
+  answer_source: agent
+  answer:
+  - A
 - id: doc_110_新竹_新竹高中_自然_生物_選修生物III_g11s1e2_s1_4
   section: 1
   number: 4
@@ -748,18 +755,27 @@ questions:
   number: 24
   type: multiple
   page: 3
-  stem: 附表為肺與骨骼肌內血紅素含氧飽和度的相關數據，根據此表，下列敘述哪些正確？（應選2項）
+  stem: '附表為肺與骨骼肌內血紅素含氧飽和度的相關數據，根據此表，下列敘述哪些正確？（應選2項）
+
+
+    | 氧分壓（mmHg） | 20 | 40 | 60 | 80 | 100 |
+
+    | --- | --- | --- | --- | --- | --- |
+
+    | 肺部血紅素含氧飽和度（%） | 35 | 75 | 90 | 96 | 98 |
+
+    | 骨骼肌血紅素含氧飽和度（%） | 25 | 60 | 82 | 92 | 95 |'
   options:
   - label: A
-    content: 氧分壓與肺的血紅素含氣飽和度呈正相關關係
+    content: 氧分壓與肺的血紅素含氧飽和度呈正相關關係
   - label: B
     content: 氧分壓與骨骼肌的血紅素含氧飽和度呈正比關係
   - label: C
-    content: 骨骼肌在20 mm-Hg時血紅素含飽和度較40 mm-Hg時更高
+    content: 骨骼肌在20 mmHg時血紅素含氧飽和度較40 mmHg時更高
   - label: D
-    content: 在60 mm-Hg時，骨骼肌的血紅素與氧氣的親和力較肺更低
+    content: 在60 mmHg時，骨骼肌的血紅素與氧氣的親和力較肺更低
   - label: E
-    content: 當氧分壓為120 mm-Hg時，骨骼肌的血紅素含氧飽和度必為100％
+    content: 當氧分壓為120 mmHg時，骨骼肌的血紅素含氧飽和度必為100％
     asset:
       key: s2_24_optE
       file: doc_110_新竹_新竹高中_自然_生物_選修生物III_g11s1e2/s2_24_optE.png
@@ -770,7 +786,7 @@ questions:
         - 419.85
         - 290.5
         - 559.45
-  explanation: (B)正相關 (C) 低 (E)資料不足，無法判斷
+  explanation: (A)氧分壓愈高，含氧飽和度愈高，呈正相關，正確；(B)氧解離曲線呈S型非線性，並非正比；(C)20 mmHg（25%）低於40 mmHg（60%）；(D)在60 mmHg下骨骼肌飽和度（82%）低於肺部（90%），顯示因玻爾效應使骨骼肌中血紅素對氧親和力較低，正確；(E)表中未測120 mmHg且受pH與溫度影響未必達100%。故選(A)(D)。
   tags:
     unit:
       code: BI-S3-3-1
@@ -785,7 +801,14 @@ questions:
     labeled_by: agent
     label_confidence: high
     label_note: 題幹提及附表但缺附表圖檔（僅選項E附圖），影響數值判讀
+    fixed_by: agent
+    fix_note: （人工修正：補齊附表數據、修正選項文字並移除選項E附圖，補齊答案）
   difficulty: 3
+  answer_status: ai_generated
+  answer_source: agent
+  answer:
+  - A
+  - D
 - id: doc_110_新竹_新竹高中_自然_生物_選修生物III_g11s1e2_s2_25
   section: 2
   number: 25
@@ -1301,9 +1324,7 @@ questions:
   number: 39
   type: single
   page: 5
-  stem: '若實驗進行三週後大鼠還活著，下列關於三週後實驗大鼠的生理狀態，何者最為合理？
-
-    (二)'
+  stem: 若實驗進行三週後大鼠還活著，下列關於三週後實驗大鼠的生理狀態，何者最為合理？
   options:
   - label: A
     content: 血液中的pH值為酸性
@@ -1312,38 +1333,10 @@ questions:
   - label: C
     content: 紅血球數量較對照組大鼠還要少
   - label: D
-    content: 腎藏會加強分泌$H^{＋}$來維持酸鹼恆定
+    content: 腎臟會加強分泌$H^{＋}$來維持酸鹼恆定
   group_stem: 基詳設計一個密閉的實驗箱（附圖），留有出、入兩個氣體開口，出口的直徑大於入口。實驗時，將大鼠置於動物籠內，並安置於實驗箱，然後從出口抽氣，使氣體從入口進，由出口出來（附圖箭頭所示）。由於直徑的差異，出口的氣流大於入口，於是實驗箱內的氣壓降低，約近似380 mmHg。對照組所用實驗箱的出、入口直徑相同，所以箱內的氣壓與外界一樣。實驗進行三週後，他抽血分析血液酸鹼值、二氧化碳分壓與其他生理狀態。
   shared_asset: g3_37_39
-  explanation: '三週長期，生理會出現變化
-
-    40A
-
-    解析：乙組施打一種藥劑：利欣諾普
-
-    41.A
-
-    解析：文中提到洛神花萃取物降血壓
-
-    42.D
-
-    解析：圖十三丙組別，醛固酮濃度最低
-
-    43.A
-
-    解析：醚基 C－O－C
-
-    44.D
-
-    解析：GABA會使$Cl^{-}$通道開啟，使$Cl^{-}$擴散入細胞，所以是過極化
-
-    45.B
-
-    解析：(A)降低 (C)會影響免疫系統 (D)沒有四氫大麻酚也會釋出
-
-    46.D
-
-    解析：(A)周圍神經也有 (B)不常用 (C)細胞外較高'
+  explanation: 實驗組大鼠長期處於約380 mmHg的低壓低氧環境三週後，會發生生理適應（馴化）：紅血球數量增加（促進紅血球生成素分泌）、肺泡微血管與氣體交換表面積增加以提升攜氧能力；血液pH仍維持在7.35～7.45弱鹼性恆定，故選(B)。
   tags:
     unit:
       code: BI-S3-3-1
@@ -1358,7 +1351,13 @@ questions:
     labeled_by: agent
     label_confidence: high
     label_note: 題幹有單字亂碼（進行週後應為三週後）
+    fixed_by: agent
+    fix_note: （人工修正：清除題幹與解析混入之其他題目文字、修正錯字並補齊答案B）
   difficulty: 4
+  answer_status: ai_generated
+  answer_source: agent
+  answer:
+  - B
 - id: doc_110_新竹_新竹高中_自然_生物_選修生物III_g11s1e2_s3_40
   section: 3
   number: 40

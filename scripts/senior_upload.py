@@ -25,6 +25,7 @@ REPO = Path(__file__).resolve().parent.parent
 BANK = REPO / "data/high_school/bank"
 NOTES = REPO / "data/high_school/label_notes.csv"
 HOLD = REPO / "data/high_school/upload_holdback.csv"
+FIXES = REPO / "data/high_school/fix_review.csv"
 DB = REPO / "out/senior_upload.db"
 # 同圖多掛待人工確認（景美化學 31～33 已確認是原卷共用圖，不暫緩）
 SHARED_FIG_PENDING = ["doc_112_高雄_三民_自然_生物_選修生物I_g11s1e2_s3_40", "doc_112_高雄_三民_自然_生物_選修生物I_g11s1e2_s3_41",
@@ -41,8 +42,12 @@ def env() -> tuple[str, dict]:
 
 def holdback() -> dict[str, str]:
     hold: dict[str, str] = {}
+    fixed = set()
+    if FIXES.is_file():                       # 執行 agent 手動修正、審核收下的題（scripts/senior_apply_fixes.py）
+        fixed = {r["題目id"] for r in csv.DictReader(FIXES.open(encoding="utf-8")) if r["審核"] == "收"}
     for r in csv.DictReader(NOTES.open(encoding="utf-8")):
-        hold[r["題目id"]] = "分章節備註：" + r["備註"]
+        if r["題目id"] not in fixed:
+            hold[r["題目id"]] = "分章節備註：" + r["備註"]
     for q in SHARED_FIG_PENDING:
         hold.setdefault(q, "同圖多掛待確認")
     groups: dict[tuple[str, str], list[str]] = {}
@@ -78,6 +83,7 @@ def build() -> int:
     init_db()
     kept = total = 0
     patterns: list[tuple[str, str]] = []
+    fixed_ids: list[str] = []
     with get_session() as s:
         for y in sorted(BANK.glob("*.yaml")):
             d = yaml.safe_load(y.read_text())
@@ -96,6 +102,8 @@ def build() -> int:
                              "textbook": t.get("textbook"), "labeled_by": "agent"}
                 if t.get("pattern"):
                     patterns.append((q["id"], t["pattern"]["key"]))
+                if t.get("fixed_by"):
+                    fixed_ids.append(q["id"])
                 qs.append(q)
             if not qs:
                 continue
@@ -104,6 +112,8 @@ def build() -> int:
             kept += st["kept"]
             s.commit()
     con = sqlite3.connect(DB)
+    # 經人工修正的題：來源標「(修正)」（網站顯示 [台中 台中女中 109 (修正)]）
+    con.executemany("update question_source set relation = 'fixed' where question_id = ?", [(i,) for i in fixed_ids])
     con.executemany("insert into tag (question_id, axis, value, is_primary, labeled_by) "
                     "select ?, 'pattern', ?, 1, 'agent' where exists (select 1 from question where id = ? and status != 'rejected')",
                     [(q, p, q) for q, p in patterns])
@@ -116,17 +126,23 @@ def build() -> int:
     return 0
 
 
-def upload(workers: int = 4) -> int:
+def upload(only: str | None = None) -> int:
     url, H = env()
     url += "/rest/v1"
     s = requests.Session()
     con = sqlite3.connect(f"file:{DB}?mode=ro", uri=True)
     con.row_factory = sqlite3.Row
     docs = [r["id"] for r in con.execute("select id from document")]
+    if only == "fixed":        # 只傳有修正題的卷（來源標記或內容有變）；其他卷不動
+        docs = [r[0] for r in con.execute("select distinct q.document_id from question q join question_source s "
+                                          "on s.question_id = q.id where s.relation = 'fixed'")]
+    q_docs = ",".join("'" + d.replace("'", "''") + "'" for d in docs)
+    print(f"這次傳 {len(docs)} 卷", flush=True)
     if any(int(r["grade"]) < 10 for r in con.execute("select grade from document")):
         sys.exit("暫存資料庫裡有國中卷，停止")
 
     def call(method: str, table: str, params=None, body=None, prefer="return=minimal"):
+        last = ""
         for attempt in range(6):
             try:
                 r = s.request(method, f"{url}/{table}", params=params, timeout=300,
@@ -136,16 +152,37 @@ def upload(workers: int = 4) -> int:
                     return
                 if r.status_code < 500 and r.status_code != 429:
                     raise RuntimeError(f"{method} {table}: {r.status_code} {r.text[:300]}")
-            except requests.RequestException:
-                pass
+                last = f"{r.status_code} {r.text[:200]}"
+            except requests.RequestException as e:
+                last = str(e)[:200]
             time.sleep(2 ** attempt)
-        raise RuntimeError(f"{method} {table} 重試失敗")
+        raise RuntimeError(f"{method} {table} 重試失敗：{last}")
 
     # 1. 清掉這些高中卷在線上的舊資料（題目刪除時選項、附圖、出處、標籤、搜尋文字級聯刪除）
-    for i in range(0, len(docs), 40):
-        chunk = "in.(" + ",".join(docs[i:i + 40]) + ")"
-        for t in ("question", "asset", "section"):
-            call("DELETE", t, {"document_id": chunk})
+    # 一卷一卷刪：一次刪多卷會超過資料庫的執行時間上限（級聯刪除選項、標籤、搜尋文字）
+    from concurrent.futures import ThreadPoolExecutor
+
+    def wipe(doc_id: str) -> None:
+        # 級聯刪除整卷會逾時：先分批刪子表，再刪題目
+        for attempt in range(6):                  # 偶爾代理伺服器斷線，重試
+            try:
+                r = s.get(f"{url}/question", params={"select": "id", "document_id": f"eq.{doc_id}"}, headers=H, timeout=120)
+                r.raise_for_status()
+                break
+            except requests.RequestException:
+                if attempt == 5:
+                    raise
+                time.sleep(2 ** attempt)
+        ids = [x["id"] for x in r.json()]
+        for i in range(0, len(ids), 25):
+            chunk = "in.(" + ",".join(f'"{x}"' for x in ids[i:i + 25]) + ")"
+            for t in ("option", "tag", "question_source", "question_search", "asset", "paper_item"):
+                call("DELETE", t, {"question_id": chunk})
+            call("DELETE", "question", {"id": chunk})
+        for t in ("asset", "section"):
+            call("DELETE", t, {"document_id": f"eq.{doc_id}"})
+    with ThreadPoolExecutor(3) as pool:
+        list(pool.map(wipe, docs))
     print(f"已清除 {len(docs)} 卷的舊資料", flush=True)
 
     def rows(sql: str, drop_id: bool, json_cols=(), bool_cols=()):
@@ -162,14 +199,14 @@ def upload(workers: int = 4) -> int:
             yield {k: (v.replace("\x00", "") if isinstance(v, str) else v) for k, v in d.items()}
 
     plan = [
-        ("document", "select * from document", False, (), (), "resolution=merge-duplicates,return=minimal"),
-        ("section", "select * from section", True, (), (), "return=minimal"),
-        ("question", "select * from question", False, ("answer", "uncertain_spans"), (), "resolution=merge-duplicates,return=minimal"),
-        ("option", "select * from option", True, (), (), "return=minimal"),
-        ("asset", "select * from asset", True, ("bbox", "used_by"), ("pending",), "return=minimal"),
-        ("question_source", "select * from question_source", True, (), (), "return=minimal"),
-        ("tag", "select * from tag", True, (), ("is_primary",), "return=minimal"),
-        ("question_search", "select question_id, body from question_fts", False, (), (), "resolution=merge-duplicates,return=minimal"),
+        ("document", f"select * from document where id in ({q_docs})", False, (), (), "resolution=merge-duplicates,return=minimal"),
+        ("section", f"select * from section where document_id in ({q_docs})", True, (), (), "return=minimal"),
+        ("question", f"select * from question where document_id in ({q_docs})", False, ("answer", "uncertain_spans"), (), "resolution=merge-duplicates,return=minimal"),
+        ("option", f"select * from option where question_id in (select id from question where document_id in ({q_docs}))", True, (), (), "return=minimal"),
+        ("asset", f"select * from asset where document_id in ({q_docs})", True, ("bbox", "used_by"), ("pending",), "return=minimal"),
+        ("question_source", f"select * from question_source where question_id in (select id from question where document_id in ({q_docs}))", True, (), (), "return=minimal"),
+        ("tag", f"select * from tag where question_id in (select id from question where document_id in ({q_docs}))", True, (), ("is_primary",), "return=minimal"),
+        ("question_search", f"select question_id, body from question_fts where question_id in (select id from question where document_id in ({q_docs}))", False, (), (), "resolution=merge-duplicates,return=minimal"),
     ]
     for table, sql, drop, jc, bc, prefer in plan:
         t0, n, batch = time.time(), 0, []
@@ -223,13 +260,13 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sp = ap.add_subparsers(dest="cmd", required=True)
     sp.add_parser("build")
-    sp.add_parser("upload")
+    u = sp.add_parser("upload"); u.add_argument("--only", choices=["fixed"], help="只傳有修正題的卷")
     f = sp.add_parser("figures"); f.add_argument("--assets", type=Path, required=True)
     a = ap.parse_args()
     if a.cmd == "build":
         return build()
     if a.cmd == "upload":
-        return upload()
+        return upload(a.only)
     return figures(a.assets)
 
 

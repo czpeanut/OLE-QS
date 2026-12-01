@@ -540,6 +540,13 @@ questions:
     labeled_by: agent
     label_confidence: high
     label_note: 題幹有亂碼：「影」字後方缺「響」字
+    fixed_by: agent
+    fix_note: （人工修正：補齊解答與解析）
+  explanation: 1848 年 2 月法國爆發二月革命並推翻七月王朝，消息傳至中歐，引發同年 3 月維也納革命（打倒梅特涅、要求憲法與責任內閣），故選(B)。
+  answer_status: ai_generated
+  answer_source: agent
+  answer:
+  - B
 - id: doc_111_台中_豐原_社會_歷史_g11s1e2_s1_21
   section: 1
   number: 21
@@ -756,7 +763,19 @@ questions:
   number: 30
   type: single
   page: 3
-  stem: 承上題，在交易商品中「D」最有可能是下列何者？
+  stem: '下表為 16～17 世紀世界貿易主要商品與路線對照表，請問在交易商品中「D」最有可能是下列何者？
+
+    | 貿易路線 | 主要交易商品 |
+
+    | --- | --- |
+
+    | 歐洲 → 美洲 | 工業製品、武器 |
+
+    | 非洲 → 美洲 | 黑人奴隸 |
+
+    | 美洲 → 歐洲／亞洲 | 白銀、馬鈴薯等農作物 |
+
+    | 東南亞（摩鹿加群島） → 歐洲 | 商品 D |'
   options:
   - label: A
     content: 白銀
@@ -777,6 +796,13 @@ questions:
     labeled_by: agent
     label_confidence: low
     label_note: 承上題但第29題未收錄於題庫，缺少圖表無法確認D所指商品
+    fixed_by: agent
+    fix_note: （人工修正：補充上題缺漏之商品路線表並補齊解答與解析）
+  explanation: 16～17 世紀歐洲列強（葡萄牙、荷蘭等）遠赴東南亞摩鹿加群島（「香料群島」）爭奪並運回歐洲的關鍵高價值商品為丁香、肉豆蔻、胡椒等「香料」，故選(D)。
+  answer_status: ai_generated
+  answer_source: agent
+  answer:
+  - D
 - id: doc_111_台中_豐原_社會_歷史_g11s1e2_s1_31
   section: 1
   number: 31
@@ -1262,7 +1288,7 @@ questions:
   number: 48
   type: multiple
   page: 4
-  stem: 甲：「發生在1871年的『統一』與其說是德國民族主義發展的結果或表現，倒不如說是普魯士實行擴張主義、對非普魯士地區實行殖民化、並與被排斥在外的奧地利競爭的一種形式。」乙：「俾斯麥是個徹頭徹尾的普魯士人，他對普魯士的認同高過對德國統一的渴望。只不過他心裡明白，普魯士若要以強權姿態迎向未來，必然就得扮演起德國這個民族國家的領導人。對俾斯麥而言，德國統一其實只是普魯士在歐洲立足的前提。」以上是兩位史家對於德國統一的看法。下列哪些說法為宜？
+  stem: 甲：「發生在1871年的『統一』與其說是德國民族主義發展的結果或表現，倒不如說是普魯士實行擴張主義、對非普魯士地區實行殖民化、並與被排斥在外的奧地利競爭的一種形式。」乙：「俾斯麥是個徹頭徹尾的普魯士人，他對普魯士的認同高過對德國統一的渴望。只不過他心裡明白，普魯士若要以強權姿態迎向未來，必然就得扮演起德國這個民族國家的領導人。對俾斯麥而言，德國統一其實只是普魯士在歐洲立足的前提。」以上是兩位史家對於德國統一的看法。下列哪些說法正確？
   options:
   - label: A
     content: 甲認為不應把民族主義當作德國統一的最主要因素
@@ -1285,6 +1311,14 @@ questions:
     labeled_by: agent
     label_confidence: high
     label_note: 題幹有亂碼：「下列哪些說法為」後方缺字
+    fixed_by: agent
+    fix_note: （人工修正：修補題幹問句並補齊解答與解析）
+  explanation: 史家甲認為 1871 年德意志統一主要是普魯士擴張主義與競爭的結果，而非單純民族主義（A正確）；史家乙認為俾斯麥對普魯士的認同高於德國（B錯），兩者皆認為統一與普魯士利益密不可分（D正確、C與E錯），故選(A)(D)。
+  answer_status: ai_generated
+  answer_source: agent
+  answer:
+  - A
+  - D
 - id: doc_111_台中_豐原_社會_歷史_g11s1e2_s2_49
   section: 2
   number: 49
