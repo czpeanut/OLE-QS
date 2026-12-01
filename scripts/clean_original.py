@@ -45,6 +45,8 @@ REWRITE = {
  "orig_hi_b2_HI-2-6-1_369": {"C": "將各地國軍部隊整編為共軍並接受蘇聯顧問指揮"},
  "orig_hi_b2_HI-2-6-1_3236": {"A": "北進攻占海參崴以切斷蘇聯遠東補給線", "C": "出兵登陸澳洲本土以建立南方補給基地"},
 }
+BOOKMAP = {"第一冊": "國文1（必修）", "第二冊": "國文2（必修）", "第三冊": "國文3（必修）", "第四冊": "國文4（必修）", "第五冊": "國文5（必修）",
+           "選修統整": "選修國文（古今閱讀與國寫統整）"}
 EXT = re.compile(r"自動|永遠|完全沒有|毫無|一律|全部都|只能|不可能|強迫多數|湊足|詞彙貧乏")
 
 
@@ -101,9 +103,22 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--book1", nargs="+", required=True)
     ap.add_argument("--book2", nargs="+", required=True)
+    ap.add_argument("--full", nargs="*", default=[], help="全科原創題庫成品（含簡答題）")
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
-    rows = [norm(r, "book1") for r in load(a.book1)] + [norm(r, "book2") for r in load(a.book2)]
+    rows = [norm(r, "book1") for r in load(a.book1)] + [norm(r, "book2") for r in load(a.book2)] + [norm(r, "full") for r in load(a.full)]
+    seen, uniq = set(), []
+    for r in rows:                                   # 跨批次題幹相同只留第一份
+        k = re.sub(r"\s", "", r["stem"])
+        if k in seen:
+            continue
+        seen.add(k)
+        uniq.append(r)
+    print(f"跨批次重複題幹移除 {len(rows) - len(uniq)} 題")
+    rows = uniq
+    for r in rows:
+        if r["subject"] == "國文":
+            r["book"] = BOOKMAP.get(r["book"], r["book"])
     st = collections.Counter()
     # 手動改寫
     for r in rows:
@@ -124,7 +139,7 @@ def main():
     # 題幹骨架重複：同組只留 2 題
     sk = collections.defaultdict(list)
     for r in rows:
-        sk[(r["subject"], r["unit"], re.sub(r"\s", "", re.sub(r"\d+(\.\d+)?", "0", re.sub(r"\$[^$]*\$", "#", r["stem"])))[:60])].append(r)
+        sk[(r["subject"], r["unit"], re.sub(r"\s", "", re.sub(r"\d+(\.\d+)?", "0", r["stem"]))[:140])].append(r)
     drop = set()
     for g in sk.values():
         if len(g) >= 3:
@@ -142,6 +157,8 @@ def main():
                 why.append("錯誤選項含極端用語或荒謬敘述：選項 " + "、".join(bad))
         if re.search(r"[\x00-\x08\x0b\x0c\x0e-\x1f]", r["stem"] + r["explanation"] + "".join(x["content"] for x in r["options"])):
             why.append("仍有控制字元")
+        if not r["explanation"].strip():
+            why.append("沒有解說")
         if r["type"] in ("single", "multiple") and any(x not in [o["label"] for o in r["options"]] for x in r["answer"]):
             why.append("答案不在選項內")
         if why:
