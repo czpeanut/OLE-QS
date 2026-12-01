@@ -106,6 +106,34 @@ def build(src: Path) -> int:
     return 0
 
 
+def web_counts() -> int:
+    """把原創題的單元題數加進網站靜態資料 web/lib/data/counts.json（可重跑：先扣掉上次加的）。"""
+    f = REPO / "web/lib/data/counts.json"
+    c = json.loads(f.read_text(encoding="utf-8"))
+    con = sqlite3.connect(f"file:{DB}?mode=ro", uri=True)
+    new = [list(r) for r in con.execute("""
+        select d.subject, d.grade, d.semester, q.unit_subject, q.unit_code, coalesce(q.unit_publisher, ''), count(*)
+        from question q join document d on d.id = q.document_id
+        where q.status != 'rejected' and q.unit_code is not null group by 1, 2, 3, 4, 5, 6""")]
+    subj = dict(con.execute("""select d.subject, count(*) from question q join document d on d.id = q.document_id
+                               where q.status != 'rejected' group by 1""").fetchall())
+    acc: dict = {}
+    for r in c["units"]:
+        acc[tuple(r[:6])] = acc.get(tuple(r[:6]), 0) + r[6]
+    for r in c.get("origin_units", []):          # 扣掉上次加的
+        acc[tuple(r[:6])] = acc.get(tuple(r[:6]), 0) - r[6]
+    for r in new:
+        acc[tuple(r[:6])] = acc.get(tuple(r[:6]), 0) + r[6]
+    c["units"] = [list(k) + [v] for k, v in acc.items() if v > 0]
+    prev = c.get("origin_subjects", {})
+    for k in set(prev) | set(subj):
+        c["subjects"][k] = c["subjects"].get(k, 0) - prev.get(k, 0) + subj.get(k, 0)
+    c["origin_units"], c["origin_subjects"] = new, subj
+    f.write_text(json.dumps(c, ensure_ascii=False), encoding="utf-8")
+    print(f"原創單元題數 {len(new):,} 筆、原創題 {sum(subj.values()):,} 題已併入 counts.json")
+    return 0
+
+
 def upload() -> int:
     import senior_upload as su
     su.DB = DB
@@ -145,6 +173,7 @@ def main() -> int:
     sp = ap.add_subparsers(dest="cmd", required=True)
     b = sp.add_parser("build"); b.add_argument("src", type=Path)
     sp.add_parser("upload")
+    sp.add_parser("web-counts")
     p = sp.add_parser("pull"); p.add_argument("ids", type=Path); p.add_argument("--reason", default="審題後抽出（原創題）")
     r = sp.add_parser("restore"); r.add_argument("ids", type=Path)
     a = ap.parse_args()
@@ -152,6 +181,8 @@ def main() -> int:
         return build(a.src)
     if a.cmd == "upload":
         return upload()
+    if a.cmd == "web-counts":
+        return web_counts()
     ids = ids_from(a.ids)
     print(f"{'抽出' if a.cmd == 'pull' else '放回'} {set_status(ids, 'rejected' if a.cmd == 'pull' else 'reviewed', a.reason if a.cmd == 'pull' else None):,} 題")
     return 0
