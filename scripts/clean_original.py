@@ -50,6 +50,15 @@ BOOKMAP = {"第一冊": "國文1（必修）", "第二冊": "國文2（必修）
 EXT = re.compile(r"自動|永遠|完全沒有|毫無|一律|全部都|只能|不可能|強迫多數|湊足|詞彙貧乏")
 
 
+def _unit_book():
+    import yaml
+    y = yaml.safe_load((Path(__file__).resolve().parent.parent / "data/curriculum/senior.yaml").read_text(encoding="utf-8"))["subjects"]
+    return {str(u["code"]): b["book"] for bs in y.values() for b in bs for u in b["units"]}
+
+
+UNIT_BOOK = _unit_book()
+
+
 def load(paths):
     out = []
     for p in paths:
@@ -117,8 +126,7 @@ def main():
     print(f"跨批次重複題幹移除 {len(rows) - len(uniq)} 題")
     rows = uniq
     for r in rows:
-        if r["subject"] == "國文":
-            r["book"] = BOOKMAP.get(r["book"], r["book"])
+        r["book"] = UNIT_BOOK.get(r["unit"], BOOKMAP.get(r["book"], r["book"]))      # 冊次以標準單元表為準
     st = collections.Counter()
     # 手動改寫
     for r in rows:
