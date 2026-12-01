@@ -154,6 +154,11 @@ def main():
         uniq.append(r)
     print(f"跨批次重複題幹移除 {len(rows) - len(uniq)} 題")
     rows = uniq
+    ids = set()
+    for r in rows:                                   # 不同批次剛好同一個 id（題目不同）：後來的加批次後綴
+        if r["id"] in ids:
+            r["id"] = f"{r['id']}_{r['batch']}"
+        ids.add(r["id"])
     for r in rows:
         r["book"] = UNIT_BOOK.get(r["unit"], BOOKMAP.get(r["book"], r["book"]))      # 冊次以標準單元表為準
     st = collections.Counter()

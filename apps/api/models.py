@@ -371,6 +371,8 @@ class QuestionSource(Base):
         刻意極簡：出處要跟著每一題走，冗長就會蓋過題目本身。
         學期、次數、年級、科目、題號仍完整存在資料庫，需要時可查。
         """
+        if self.relation == "generated":        # AI 原創題：沒有原卷，只標「原創」
+            return "[原創]"
         city, short = self.city, self.school_short
         if not short:
             city, short = split_school(self.school)
