@@ -11,7 +11,7 @@ from pathlib import Path
 NORM = {"single_choice": "single", "multiple_choice": "multiple"}
 HUM = {"歷史", "地理", "公民與社會", "國文"}
 CTRL = {"\x07": "\\a", "\x08": "\\b", "\x0c": "\\f", "\x0b": "\\v", "\x09": "\\t", "\x0d": "\\r"}
-DIFF = {"易": 2, "中": 3, "中高": 4, "難": 5}
+DIFF = {"易": 2, "基礎": 2, "easy": 2, "中": 3, "中階": 3, "medium": 3, "中高": 4, "進階": 4, "難": 4, "hard": 4, "高階": 5}
 # 已點名的荒謬錯誤選項：id → {選項代號: 新內容}
 REWRITE = {
  "orig_hi_b1_HI-1-2-3_642": {"A": "清代渡臺禁令解除後來自閩粵沿海的大批漢人移民", "C": "日治初期隨殖民政府來臺的大批日本內地農業移民", "D": "戰後自東南亞返臺的華僑與留學生為主的移民潮"},
@@ -137,6 +137,26 @@ def trim_expl(expl, labels):
     return e
 
 
+def fill_missing(raws):
+    """少數題缺年級、學期、單元名稱：由同單元的其他題補。"""
+    info = {}
+    for r in raws:
+        if "grade" in r and "semester" in r and r.get("unit_title"):
+            info.setdefault(r["unit"], (r["grade"], r["semester"], r["unit_title"]))
+    n = 0
+    for r in raws:
+        if "grade" not in r or "semester" not in r or not r.get("unit_title"):
+            g, s_, t = info[r["unit"]]
+            r.setdefault("grade", g)
+            r.setdefault("semester", s_)
+            r["unit_title"] = r.get("unit_title") or t
+            n += 1
+        if r.get("pattern") in ("None", "none", ""):
+            r.pop("pattern", None)
+            r.pop("pattern_name", None)
+    return n
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--book1", nargs="+", required=True)
@@ -144,7 +164,9 @@ def main():
     ap.add_argument("--full", nargs="*", default=[], help="全科原創題庫成品（含簡答題）")
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
-    rows = [norm(r, "book1") for r in load(a.book1)] + [norm(r, "book2") for r in load(a.book2)] + [norm(r, "full") for r in load(a.full)]
+    raw1, raw2, raw3 = load(a.book1), load(a.book2), load(a.full)
+    print(f"補年級／學期／單元名稱 {fill_missing(raw1 + raw2 + raw3)} 題")
+    rows = [norm(r, "book1") for r in raw1] + [norm(r, "book2") for r in raw2] + [norm(r, "full") for r in raw3]
     seen, uniq = set(), []
     for r in rows:                                   # 跨批次題幹相同只留第一份
         k = re.sub(r"\s", "", r["stem"])
