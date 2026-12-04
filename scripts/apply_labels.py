@@ -93,7 +93,7 @@ def main():
     print(f"課外選文（版本與同卷多數不同）標記：{len(extra)} 題")
     if a.mode == "plan": return
     OUT.mkdir(exist_ok=True)
-    (OUT / "labels_rollback.json").write_text(json.dumps({
+    (OUT / f"labels_rollback_{__import__('time').strftime('%Y%m%d_%H%M%S')}.json").write_text(json.dumps({
         "document": {i: docs[i]["publisher"] for i in doc_plan},
         "question": {i: {k: cur[i].get(k) for k in q_plan[i]} for i in q_plan if i in cur},
         "extracurricular_tags": extra}, ensure_ascii=False), encoding="utf-8")
