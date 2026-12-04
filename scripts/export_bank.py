@@ -138,6 +138,8 @@ def main() -> int:
                 "unit": ({"publisher": q["unit_publisher"], "subject": q["unit_subject"], "code": q["unit_code"],
                           "title": q["unit_title"], "chapter": q["unit_chapter"]} if q["unit_code"] else None),
                 "pattern": pattern(q["id"]),
+                "paper_publisher": d.get("publisher"),
+                "unit_extracurricular": "extracurricular" in tags[q["id"]].get("scope", []),
                 "textbook_tags": tags[q["id"]].get("textbook", []),
                 "images": [image(a) for a in sorted(q_assets[q["id"]], key=lambda a: a["key"]) if a["file"]],
                 "shared_images": [image(sa)] if sa and sa.get("file") else [],
