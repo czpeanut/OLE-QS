@@ -30,8 +30,8 @@ if kind == "A5":
     for gid, s in g.items():
         if len(s) > 1: bad.append((gid, f"同題組單元不一致 {sorted(s)}"))
     print(f"輸入 {len(inp):,}；交回 {len(got):,}；缺 {len(set(inp) - set(got)):,}；有單元 {sum(1 for r in got.values() if r.get('unit_code')):,}；問題 {len(bad)}")
-elif kind == "P2":
-    d = R / "handoff/P2_pilot"
+elif kind == "P2" or kind.startswith("P4_"):
+    d = R / "handoff" / ("P2_pilot" if kind == "P2" else kind)
     idx = rd(d / "units_index.jsonl")
     tot = 0
     for u in idx:
@@ -40,6 +40,8 @@ elif kind == "P2":
         cf, lf = out / uid / "catalog.json", out / uid / "labels.jsonl"
         if not cf.is_file() or not lf.is_file(): bad.append((uid, "缺 catalog.json 或 labels.jsonl")); continue
         cat = json.loads(cf.read_text(encoding="utf-8"))
+        if "types" not in cat and len(cat) == 1:  # 也接受 {單元鍵: {title, types}} 的數學目錄格式
+            cat = next(iter(cat.values()))
         codes = [t["code"] for t in cat.get("types", [])]
         if len(codes) != len(set(codes)) or not 3 <= len(codes) <= 20: bad.append((uid, f"題型數 {len(codes)} 不合理或代號重複"))
         dims = {x["code"] for x in cat.get("dimensions", [])}

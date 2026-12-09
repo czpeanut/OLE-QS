@@ -27,6 +27,8 @@ for u in idx:
     pub = u["出版社"] or "共用"
     key = f'{pub}_{u["年級"]}-{u["學期"]}_{u["單元代號"]}'
     cat = json.loads((src / "out" / uid / "catalog.json").read_text(encoding="utf-8"))
+    if "types" not in cat and len(cat) == 1:  # 也接受 {單元鍵: {title, types}} 的數學目錄格式
+        cat = next(iter(cat.values()))
     cats[uid] = {"unit": {**{k: u[k] for k in ("科目", "子科目", "出版社", "年級", "學期", "單元代號", "單元名稱", "章")}, "key": key}, **cat}
     codes = {t["code"] for t in cat["types"]}
     for r in rd(src / "out" / uid / "labels.jsonl"):

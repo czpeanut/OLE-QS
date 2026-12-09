@@ -11,7 +11,7 @@ from pathlib import Path
 NORM = {"single_choice": "single", "multiple_choice": "multiple"}
 HUM = {"歷史", "地理", "公民與社會", "國文"}
 CTRL = {"\x07": "\\a", "\x08": "\\b", "\x0c": "\\f", "\x0b": "\\v", "\x09": "\\t", "\x0d": "\\r"}
-DIFF = {"易": 2, "基礎": 2, "easy": 2, "中": 3, "中階": 3, "medium": 3, "中高": 4, "進階": 4, "難": 4, "hard": 4, "高階": 5}
+DIFF = {"易": 2, "基礎": 2, "easy": 2, "中": 3, "中等": 3, "中階": 3, "medium": 3, "中高": 4, "進階": 4, "難": 4, "hard": 4, "高階": 5}
 # 已點名的荒謬錯誤選項：id → {選項代號: 新內容}
 REWRITE = {
  "orig_hi_b1_HI-1-2-3_642": {"A": "清代渡臺禁令解除後來自閩粵沿海的大批漢人移民", "C": "日治初期隨殖民政府來臺的大批日本內地農業移民", "D": "戰後自東南亞返臺的華僑與留學生為主的移民潮"},
@@ -84,7 +84,8 @@ def fix_text(s):
 
 
 ART = [(r"之主要表現(?:形式|特徵)(?=[，。；、）]|$)", ""), (r"相當(?=不|沒有|自動|無|零|一模|同化|十分)", ""),
-       (r"(?:十分|相當)相同", "相同")]
+       (r"(?:十分|相當)相同", "相同"),
+       (r"的相關條件與敘述(?:之進一步(?:詳細)?說明)?", ""), (r"之進一步(?:詳細)?說明(?=[，。；、）]|$)", "")]  # 第二冊 41–79 波只加在錯誤選項的填充語
 
 
 def fix_opt(s, batch):
@@ -115,7 +116,7 @@ def norm(r, batch):
         if r.get(k) is not None:
             o[k] = r[k]
     d = r["difficulty"]
-    o["difficulty_calibrated"] = True
+    o["difficulty_calibrated"] = r.get("difficulty_calibrated", True)
     if isinstance(d, str) and not d.isdigit():
         o["difficulty"] = DIFF[d]
         o["difficulty_calibrated"] = False
@@ -162,12 +163,16 @@ def main():
     ap.add_argument("--book1", nargs="+", required=True)
     ap.add_argument("--book2", nargs="+", required=True)
     ap.add_argument("--full", nargs="*", default=[], help="全科原創題庫成品（含簡答題）")
+    ap.add_argument("--pool", nargs="*", default=[], help="新題池（依冊別逐波產出的原創題）")
+    ap.add_argument("--prior", nargs="*", default=[], help="已上線（或已處理）的題：只用來去重與 id 避撞，不輸出")
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
-    raw1, raw2, raw3 = load(a.book1), load(a.book2), load(a.full)
-    print(f"補年級／學期／單元名稱 {fill_missing(raw1 + raw2 + raw3)} 題")
-    rows = [norm(r, "book1") for r in raw1] + [norm(r, "book2") for r in raw2] + [norm(r, "full") for r in raw3]
-    seen, uniq = set(), []
+    raw1, raw2, raw3, raw4 = load(a.book1), load(a.book2), load(a.full), load(a.pool)
+    prior = load(a.prior)
+    print(f"補年級／學期／單元名稱 {fill_missing(raw1 + raw2 + raw3 + raw4)} 題")
+    rows = ([norm(r, "book1") for r in raw1] + [norm(r, "book2") for r in raw2] + [norm(r, "full") for r in raw3]
+            + [norm(r, "pool") for r in raw4])
+    seen, uniq = {re.sub(r"\s", "", r["stem"]) for r in prior}, []
     for r in rows:                                   # 跨批次題幹相同只留第一份
         k = re.sub(r"\s", "", r["stem"])
         if k in seen:
@@ -176,7 +181,7 @@ def main():
         uniq.append(r)
     print(f"跨批次重複題幹移除 {len(rows) - len(uniq)} 題")
     rows = uniq
-    ids = set()
+    ids = {r["id"] for r in prior}
     for r in rows:                                   # 不同批次剛好同一個 id（題目不同）：後來的加批次後綴
         if r["id"] in ids:
             r["id"] = f"{r['id']}_{r['batch']}"
@@ -200,7 +205,7 @@ def main():
             st["難度5短解說降為3"] += 1
     # 題幹骨架重複：同組只留 2 題
     sk = collections.defaultdict(list)
-    for r in rows:
+    for r in prior + rows:
         sk[(r["subject"], r["unit"], re.sub(r"\s", "", re.sub(r"\d+(\.\d+)?", "0", r["stem"]))[:140])].append(r)
     drop = set()
     for g in sk.values():
