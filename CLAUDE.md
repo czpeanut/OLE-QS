@@ -20,6 +20,7 @@
 
 - **一律用中文回覆**，包括過程中的進度說明。
 - **金鑰**：只放在 `.env.local`（已 gitignore）。不要印出、不要 commit，也**不要請使用者把金鑰或通行碼貼到對話裡**；請使用者上傳 `.env.local` 檔案。
+- **與 Agent 交接**：不寫自然語言（寒暄、解釋、過渡句）。狀態、問題清單、指令一律輸出為緊湊 JSON 陣列（`separators=(',',':')`），欄位用單字母或代碼，代碼定義只放在 `docs/agent/CODEBOOK.json`；交接檔放 `docs/agent/<輪次>.json`，回交檔名與格式見 CODEBOOK 的 `ret`。
 - 取用題目的專案**不要修改**這個 repo 的題庫（`data/bank/`、`data/export/`）或 Supabase 資料；發現題目有錯，記下題目 `id` 告訴使用者。
 
 ## 這個 repo 其他部分（題庫維護用，取用題目不需要）
