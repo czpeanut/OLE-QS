@@ -138,6 +138,8 @@ def main() -> int:
                 "unit": ({"publisher": q["unit_publisher"], "subject": q["unit_subject"], "code": q["unit_code"],
                           "title": q["unit_title"], "chapter": q["unit_chapter"]} if q["unit_code"] else None),
                 "pattern": pattern(q["id"]),
+                "paper_publisher": d.get("publisher"),
+                "unit_extracurricular": "extracurricular" in tags[q["id"]].get("scope", []),
                 "textbook_tags": tags[q["id"]].get("textbook", []),
                 "images": [image(a) for a in sorted(q_assets[q["id"]], key=lambda a: a["key"]) if a["file"]],
                 "shared_images": [image(sa)] if sa and sa.get("file") else [],
@@ -164,6 +166,8 @@ def main() -> int:
                 "images": sum(1 for a in data["asset"] if a["document_id"] in docs)
                           + sum(1 for o in data["option"] if o["asset_file"] and o["asset_file"].split("/")[0] in docs)}
     (OUT / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=1), encoding="utf-8")
+    import export_enrich
+    export_enrich.main(OUT)
     size = sum(p.stat().st_size for p in OUT.rglob("*") if p.is_file()) / 2**20
     print(f"匯出 {n_q:,} 題、{len(docs):,} 份卷 → {OUT.relative_to(REPO)}（{size:.1f} MB，{time.time() - t0:.0f} 秒）")
     return 0

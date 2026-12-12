@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>OLE 題庫組卷</title>
-<meta name="theme-color" content="#2547a8">
+<title>雲端題庫系統</title>
+<meta name="theme-color" content="#EEF3F8">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@500;700;900&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Noto+Sans+TC:wght@400;500;600;700;900&family=Noto+Serif+TC:wght@500;700&family=Rajdhani:wght@600;700&display=swap">
 <style>
 /* 版面概念：方格紙桌面上攤著一張張「考卷」──鋼筆藍為主色、紅筆為重點色；
    左側範圍與章節、右側工具列與分段題目，底部常駐題籃列 */
@@ -405,11 +405,114 @@ table.list th{font-size:11.5px;color:var(--muted);letter-spacing:.08em;border-bo
 table.list tr{animation:rise .35s var(--ease) both}
 table.list td:first-child{font-family:var(--serif);font-weight:700}
 .tblwrap{overflow-x:auto}
+
+
+/* ════ Light Crysis HUD：淺藍灰格線底、天青主色、翡翠綠（已選）、琥珀／紫羅蘭點綴；
+   直角＋切角（clip-path）、HUD 字體 Rajdhani、數字 JetBrains Mono、發光導線與斜紋飾條。只改外觀，不動版面與功能 ════ */
+:root{
+  --desk:#EEF3F8; --grid:rgba(2,132,199,.07); --paper:#fff; --sunk:#F4F8FC; --line:#CBD5E1; --line-strong:#94A3B8;
+  --ink:#0F172A; --ink-2:#334155; --muted:#64748B;
+  --accent:#0284C7; --accent-2:#0284C7; --accent-ink:#fff; --accent-soft:#E0F2FE; --accent-line:#7DD3FC;
+  --pen:#059669; --pen-soft:#D1FAE5; --amber:#EA580C; --violet:#7C3AED; --rose:#E11D48;
+  --ok:#059669; --ok-soft:#D1FAE5; --warn:#EA580C; --warn-soft:#FFEDD5; --bad:#E11D48; --bad-soft:#FFE4E6;
+  --shadow:none; --shadow-lift:0 10px 24px -14px rgba(2,132,199,.45); --radius:0;
+  --serif:"Noto Serif TC","Noto Sans TC",serif; --sans:"Noto Sans TC",-apple-system,sans-serif;
+  --hud:Rajdhani,"Noto Sans TC",sans-serif; --num:"JetBrains Mono",ui-monospace,monospace;
+  --chrome:#0F172A; --chrome-ink:#E2E8F0; color-scheme:light;
+  --cut:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,14px 100%,0 calc(100% - 14px));
+  --cut-btn:polygon(0 0,calc(100% - 9px) 0,100% 9px,100% 100%,0 100%);
+}
+@media (prefers-color-scheme:dark){:root{
+  --desk:#EEF3F8; --grid:rgba(2,132,199,.07); --paper:#fff; --sunk:#F4F8FC; --line:#CBD5E1; --line-strong:#94A3B8; --ink:#0F172A; --ink-2:#334155; --muted:#64748B;
+  --accent:#0284C7; --accent-2:#0284C7; --accent-ink:#fff; --accent-soft:#E0F2FE; --accent-line:#7DD3FC; --pen:#059669; --pen-soft:#D1FAE5;
+  --ok:#059669; --ok-soft:#D1FAE5; --warn:#EA580C; --warn-soft:#FFEDD5; --bad:#E11D48; --bad-soft:#FFE4E6; --shadow:none; --chrome:#0F172A; --chrome-ink:#E2E8F0}}
+body{background-color:var(--desk);background-size:40px 40px;color:var(--ink)}
+/* 頂列：白底＋底部發光導線 */
+header{background:rgba(255,255,255,.92);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+header::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:1px;background:linear-gradient(90deg,rgba(2,132,199,.85),rgba(124,58,237,.45),transparent)}
+.brand{font-family:var(--sans);font-weight:700;letter-spacing:.04em;font-size:18px}
+.brand small{font-family:var(--hud);font-weight:700;color:var(--accent);letter-spacing:.14em;font-size:11.5px}
+nav.tabs button,nav.tabs a{font-family:var(--sans);font-weight:700}
+nav.tabs button.on{color:var(--accent)}
+.tab-ink{height:3px;border-radius:0;background:var(--accent);box-shadow:0 0 8px rgba(2,132,199,.6)}
+.badge-n{border-radius:0;background:var(--amber);font-family:var(--num);clip-path:var(--cut-btn)}
+#stat{font-family:var(--num)}
+/* 卡片：直角切角 */
+.card,.q,.drawer .di{border-radius:0}
+.card{border:1px solid var(--line);clip-path:var(--cut);box-shadow:none}
+.side h3,.tgrp > span,.units-head h3{font-family:var(--hud);font-weight:700;font-size:13px;letter-spacing:.14em;color:var(--accent);text-transform:uppercase}
+.side hr,.more{border-top:1px solid transparent;border-image:linear-gradient(90deg,rgba(2,132,199,.6),rgba(124,58,237,.3),transparent) 1}
+.unit-ch{font-family:var(--sans);font-weight:700;color:var(--ink);border-left:3px solid var(--accent);padding-left:8px}
+.unit,.pats label{border-radius:0}
+.unit:has(input:checked){background:var(--accent-soft)}
+.unit:has(input:checked)::before{width:3px;border-radius:0;background:var(--accent);box-shadow:0 0 6px rgba(2,132,199,.7)}
+.unit .code,.unit .c,.pats .c{font-family:var(--num);font-size:11.5px}
+.pats{border-left:1px dashed var(--accent-line)}
+.pats label:has(input:checked){background:var(--pen-soft);color:var(--pen);font-weight:700}
+input[type=checkbox]{accent-color:var(--accent)}
+/* 按鈕：切角、hover 右移 */
+.btn,.seg button,.add,.actives button,.pager button,.drawer header .x{border-radius:0;clip-path:var(--cut-btn);transition:transform .14s cubic-bezier(.22,1,.36,1),filter .15s,background .15s,color .15s}
+.btn{border:1px solid var(--line-strong);background:var(--paper);font-weight:700;color:var(--ink-2)}
+.btn:hover{transform:translateX(3px);background:var(--sunk);border-color:var(--accent)}
+.btn:active,.seg button:active,.add:active{transform:translateX(1px) scale(.985)}
+.btn.primary,.btn.primary:hover{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:none;filter:none}
+.btn.primary:hover{filter:brightness(1.07)}
+.btn.rand,.btn.rand:hover{background:var(--ink);border-color:var(--ink);color:#fff}
+.btn.rand:hover{background:#1E293B}
+.btn.link{clip-path:none;color:var(--accent)}
+.btn.link:hover{transform:none}
+select,input[type=text],input[type=number],input[type=search]{border-radius:0;border:1px solid var(--line-strong);background:var(--paper)}
+select:focus,input:focus{border-color:var(--accent);box-shadow:0 0 0 2px rgba(2,132,199,.25)}
+.seg button{background:var(--paper);border:1px solid var(--line);color:var(--ink-2);font-weight:600}
+.seg button:hover{border-color:var(--accent);color:var(--accent)}
+.seg button.on{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:none}
+.search input{border-radius:0;border:1px solid var(--accent-line);background:var(--sunk);clip-path:var(--cut-btn)}
+.search input:focus{background:var(--paper);border-color:var(--accent)}
+.search svg{z-index:1;color:var(--accent)}
+.actives button{border:1px solid var(--accent);background:var(--accent-soft);color:var(--accent);font-weight:700}
+/* 結果列與段落標題 */
+.rbar #total{font-family:var(--num);font-weight:700;font-size:20px;color:var(--ink)}
+.sec-h{font-family:var(--sans);font-weight:700;letter-spacing:.08em}
+.sec-h::after{width:180px;height:1px;border-radius:0;background:linear-gradient(90deg,rgba(2,132,199,.9),rgba(124,58,237,.45),transparent);bottom:-5px}
+.sub-h::before{border-radius:0;transform:none;width:6px;height:12px;background:var(--accent)}
+/* 題目卡：切角；hover 天青邊；已選＝翡翠綠邊＋左側光條 */
+.q{border:1px solid var(--line);clip-path:var(--cut);box-shadow:none}
+.q::before{border-left:1px dashed var(--line)}
+.q:hover{border-color:var(--accent);box-shadow:none;transform:translateY(-1px)}
+.q.sel{border:2px solid var(--pen);box-shadow:none;background:linear-gradient(90deg,rgba(5,150,105,.05),transparent 40%) var(--paper)}
+.q.sel::before{border-left:3px solid var(--pen);box-shadow:0 0 8px rgba(5,150,105,.6)}
+.q .mark path{stroke:var(--pen)}
+.qno{font-family:var(--num);font-weight:700;color:var(--accent)}
+.add{border:1px solid var(--accent);color:var(--accent);background:var(--paper);font-weight:700}
+.add:hover{background:var(--accent-soft);transform:translateX(3px)}
+.q.sel .add{background:var(--pen);border-color:var(--pen);color:#fff}
+.passage{border-radius:0;border-left:3px solid var(--accent-line)}
+.ans{border-radius:0;background:var(--pen-soft);color:var(--pen);border-left:3px solid var(--pen);font-family:var(--sans)}
+.qfoot{border-top:1px dashed var(--line)}
+.tag{border-radius:0;font-size:11.5px}
+.tag.u{color:var(--accent);border-color:var(--accent-line);background:var(--accent-soft)}
+.diff i{border-radius:0;width:9px;height:5px}
+.diff.d1{color:var(--ok)}.diff.d2{color:var(--accent)}.diff.d3{color:var(--violet)}.diff.d4,.diff.d5{color:var(--amber)}
+.pager button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.skel{border-radius:0}
+/* 底部題籃列：深色 HUD 條＋斜紋飾條 */
+.basket{border-radius:0;clip-path:var(--cut);background:var(--chrome);border-top:3px solid var(--accent);box-shadow:0 14px 30px -10px rgba(2,132,199,.45)}
+.basket::before{content:"";position:absolute;left:0;right:0;top:0;height:4px;background:repeating-linear-gradient(-55deg,rgba(2,132,199,.55) 0 5px,transparent 5px 10px)}
+.basket .n #b-n{color:#34D399;font-family:var(--num)}
+.basket .btn{border-radius:0}
+.basket .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.fly{border-radius:0;border-color:var(--pen);color:var(--pen)}
+/* 側邊面板 */
+.drawer{border-left:2px solid var(--accent)}
+.drawer header{border-bottom:1px solid var(--line);background:repeating-linear-gradient(-55deg,rgba(2,132,199,.10) 0 5px,rgba(255,255,255,.85) 5px 10px)}
+.drawer header h2{font-family:var(--sans);font-weight:700;letter-spacing:.06em}
+.drawer .di .no{font-family:var(--num);color:var(--accent)}
+.empty b{font-family:var(--sans)}
 </style>
 </head>
 <body>
 <header>
-  <a class="brand" href="/"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="8" y="3" width="19" height="24" rx="3" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5" transform="rotate(9 17 15)"/><rect x="5" y="5" width="19" height="24" rx="3" fill="var(--paper)" stroke="var(--accent)" stroke-width="1.8"/><path d="M9 11.5h11M9 15.8h11M9 20.1h6" stroke="var(--accent)" stroke-width="1.6" stroke-linecap="round" opacity=".5"/><path d="M15.5 21.8l3.3 3.3 8.2-9.4" fill="none" stroke="var(--pen)" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/></svg><span>OLE 題庫</span><small>選題組卷</small></a>
+  <a class="brand" href="/"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="8" y="3" width="19" height="24" rx="3" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5" transform="rotate(9 17 15)"/><rect x="5" y="5" width="19" height="24" rx="3" fill="var(--paper)" stroke="var(--accent)" stroke-width="1.8"/><path d="M9 11.5h11M9 15.8h11M9 20.1h6" stroke="var(--accent)" stroke-width="1.6" stroke-linecap="round" opacity=".5"/><path d="M15.5 21.8l3.3 3.3 8.2-9.4" fill="none" stroke="var(--pen)" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/></svg><span>雲端題庫系統</span><small>CLOUD QUESTION BANK</small></a>
   <nav class="tabs">
     <button data-tab="pick" class="on"><span class="lg">題庫</span>選題</button>
     <button data-tab="compose">組卷<span class="lg">匯出</span><span class="badge-n" id="cnt">0</span></button>
@@ -442,10 +545,6 @@ table.list td:first-child{font-family:var(--serif);font-weight:700}
     </aside>
 
     <div>
-      <div class="card hero" id="hero"><svg class="art" viewBox="0 0 74 62" aria-hidden="true"><rect x="20" y="4" width="40" height="50" rx="4" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5" transform="rotate(10 40 29)"/><rect x="12" y="7" width="40" height="50" rx="4" fill="var(--paper)" stroke="var(--accent)" stroke-width="1.8"/><path d="M19 17h26M19 24h26M19 31h26M19 38h15" stroke="var(--accent)" stroke-width="1.8" stroke-linecap="round" opacity=".45"/><path d="M33 41l5 5 13-15" fill="none" stroke="var(--pen)" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/><g transform="rotate(38 60 30)"><rect x="56" y="6" width="7" height="40" rx="2" fill="#f2b632"/><path d="M56 46l3.5 8 3.5-8z" fill="#f5dcb0"/><path d="M58.6 51.9l.9 2.1.9-2.1z" fill="var(--ink)"/><rect x="56" y="6" width="7" height="5" fill="var(--pen)"/></g></svg>
-        <div><h1>今天，出一份<em>好卷子</em>。</h1><p>從段考題庫挑題，依題型與難度排好，一鍵排版成試卷</p></div>
-        <div class="stats"><div class="stat"><b data-count="hs-total">0</b><span>收錄題目</span></div><div class="stat"><b data-count="hs-subj">0</b><span>科目</span></div><div class="stat"><b data-count="hs-year">0</b><span>學年度</span></div></div>
-      </div>
       <div class="card tools">
         <div class="search">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
@@ -746,9 +845,9 @@ function seg(el, list, val, onPick){
 async function init(){
   TAX = await (await api("/api/taxonomy")).json();
   $("#stat").textContent = `收錄 ${TAX.total.toLocaleString()} 題`;
-  countUp($('[data-count="hs-total"]'), TAX.total);
-  countUp($('[data-count="hs-subj"]'), TAX.subjects.length);
-  countUp($('[data-count="hs-year"]'), TAX.years.length);
+  $('[data-count="hs-total"]') && countUp($('[data-count="hs-total"]'), TAX.total);
+  $('[data-count="hs-subj"]') && countUp($('[data-count="hs-subj"]'), TAX.subjects.length);
+  $('[data-count="hs-year"]') && countUp($('[data-count="hs-year"]'), TAX.years.length);
   moveInk();
   seg($("#f-subject"), TAX.subjects.map(s => [s.name, s.name]), F.subject, v => { F.subject = v; F.sub = ""; subjectChanged() });
   seg($("#f-book"), TAX.books.map(b => [`${b.grade}-${b.semester}`, b.name]), F.book, v => { const was = senior(); F.book = v; if (senior() !== was) F.sub = ""; subjectChanged() });

@@ -146,6 +146,12 @@ data/export/
 要正確答案很重要的場合（例如自動計分），用 `answer_status in ("verified",)` 或 `answer_source == "ai:gemini+qwen"`，
 並避開 `disputed`、`missing`。
 
+### 衍生欄位（`scripts/export_enrich.py` 產生）
+
+- `answer_grade`：A 原卷答案；B 兩模型一致；C 多數決或單模型；D 缺答案或有爭議。自動計分建議只用 A、B。
+- `group_size`：同一 `group_id` 的題數（非題組為 0）。
+- `standalone`：可獨立出題（非題組小題，且沒有共用題幹、共用文字、共用圖）。
+
 ### 難度（只有數學）
 
 `difficulty` 1–5。網站用的分級：**易＝1、中＝2、難＝3–5、挑戰＝4–5**（`filter(difficulty=["易"])` 也接受這些字）。
