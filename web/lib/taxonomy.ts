@@ -29,6 +29,11 @@ export function unitPatterns(grade: number, semester: number, code: string): Pat
   const k = isSenior(grade) ? code : `${grade}-${semester}_${code}`;      // 高中題型目錄的鍵就是單元代號
   return (PATTERNS[k]?.types ?? []).map((t) => ({ key: `${k}:${t.code}`, ...t }));
 }
+// 國中非數學科（標註階段 2）：題型目錄的鍵＝「版本_年級-學期_單元代號」（自然各版本節次對齊、用翰林；英語用「共用」）
+function juniorPatterns(pub: string, grade: number, semester: number, code: string): Pattern[] {
+  const k = `${pub}_${grade}-${semester}_${code}`;
+  return (PATTERNS[k]?.types ?? []).map((t) => ({ key: `${k}:${t.code}`, ...t }));
+}
 export function patternName(key: string): string | null {
   const [k, code] = key.split(":");
   return PATTERNS[k]?.types.find((t) => t.code === code)?.name ?? null;
@@ -53,7 +58,8 @@ export function units(subject: string, sub: string | null, grade: number, semest
       .filter((t) => t.exam || (t.grade as number) < grade ||
                      ((t.grade as number) === grade && (t.semester as number) <= semester))
       .map((t) => ({ code: t.id as string, title: t.title as string, chapter: (t.group as string) ?? null, subject: "英語",
-                     lessons: (t.lessons as Record<string, string>) ?? {}, key: `英語|${t.id}`, count: n("英語", t.id as string) }))
+                     lessons: (t.lessons as Record<string, string>) ?? {}, key: `英語|${t.id}`, count: n("英語", t.id as string),
+                     patterns: juniorPatterns("共用", grade, semester, t.id as string) }))
       .filter((u) => !u.code.startsWith("E") || u.count > 0);     // 九下多半只有兩次段考
   }
   const book = junior[String(grade)]?.[String(semester)]?.[subject] ?? {};
@@ -67,7 +73,8 @@ export function units(subject: string, sub: string | null, grade: number, semest
       out.push({ code, title: u.title as string,
                  chapter: u.chapter ? `第${u.chapter}章 ${u.chapter_title}` : ((u.kind as string) ?? null),
                  subject: subj, key: `${subj}|${code}`, count: n(subj, code),
-                 ...(subject === "數學" ? { patterns: unitPatterns(grade, semester, code) } : {}) });
+                 patterns: subject === "數學" ? unitPatterns(grade, semester, code)
+                   : juniorPatterns(MERGED.has(subject) ? "翰林" : pub, grade, semester, code) });
     }
   }
   return out;
