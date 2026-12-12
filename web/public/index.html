@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>雲端題庫系統</title>
 <meta name="theme-color" content="#EEF3F8">
+<link rel="stylesheet" href="/vendor/katex/katex.min.css">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Noto+Sans+TC:wght@400;500;600;700;900&family=Noto+Serif+TC:wght@500;700&family=Rajdhani:wght@600;700&display=swap">
 <style>
@@ -1149,7 +1150,8 @@ async function doPreview(){
   $("#pv-note").textContent = "排版中…";
   try {
     const html = await (await api("/api/render", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(payload())})).text();
-    $("#pv").srcdoc = html; $("#pv-note").textContent = "";
+    $("#pv").srcdoc = html; $("#pv-note").textContent = "分頁中…";
+    $("#pv").onload = async () => { const w = $("#pv").contentWindow; try { const n = await w.__paged; $("#pv-note").textContent = `共 ${n} 頁（預覽與列印相同）` } catch { $("#pv-note").textContent = "" } };
   } catch (e) { $("#pv-note").textContent = "預覽失敗：" + e.message }
 }
 $("#pv-refresh").onclick = doPreview;
@@ -1157,9 +1159,9 @@ $("#pv-refresh").onclick = doPreview;
 $("#dl-pdf").onclick = async () => {
   if (!basket.ids.length) return toast("尚未選題");
   clearTimeout(pvTimer); await doPreview();
-  const w = $("#pv").contentWindow, imgs = [...w.document.images];
-  await Promise.all(imgs.map(i => i.complete ? 0 : new Promise(r => { i.onload = i.onerror = r })));
-  await w.document.fonts?.ready;
+  const w = $("#pv").contentWindow;
+  await new Promise(r => { const t = () => w.__paged ? r() : setTimeout(t, 50); t() });
+  await w.__paged;                     // 分頁完成：預覽即列印內容
   w.focus(); w.print();
 };
 $("#save").onclick = async () => {

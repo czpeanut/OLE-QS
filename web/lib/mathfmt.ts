@@ -1,5 +1,8 @@
 // 題幹裡的 Markdown（粗體、管線式表格）+ 行內 $…$ 公式 → HTML。
-// 與 apps/api/mathfmt.py 同一套規則：不引入 KaTeX，國中考卷用到的符號是很小的子集。
+// 公式一律用 KaTeX 排版（伺服器端產生 HTML，頁面只需載入 KaTeX CSS）；KaTeX 排不出來的才退回下方的簡易轉換。
+// 考卷慣例：分數一律用 \dfrac（與正文同大）、數字正體。
+import katex from "katex";
+import "katex/contrib/mhchem";
 
 const COMMANDS: Record<string, string> = {
   "\\times": "×", "\\div": "÷", "\\pm": "±", "\\mp": "∓", "\\cdot": "·", "\\leq": "≤", "\\geq": "≥",
@@ -157,9 +160,19 @@ function underline(escaped: string): string {
   return escaped.replace(/&lt;u( class="dbl")?&gt;/g, (_, d) => (d ? '<u class="dbl">' : "<u>")).replace(/&lt;\/u&gt;/g, "</u>");
 }
 
+const FW: Record<string, string> = { "＋": "+", "－": "-", "＝": "=", "（": "(", "）": ")", "＜": "<", "＞": ">", "，": ",\\,", "．": ".", "：": ":", "｜": "|", "／": "/", "　": "\\ " };
+function tex(chunk: string): string {
+  const t = chunk.replace(/[＋－＝（）＜＞，．：｜／　]/g, (c) => FW[c]).replace(/\\(?:t)?frac(?![a-zA-Z])/g, "\\dfrac");
+  try {
+    return katex.renderToString(t, { throwOnError: true, strict: "ignore", output: "html", trust: false });
+  } catch {
+    return `<span class="math">${latexToHtml(chunk)}</span>`;
+  }
+}
+
 function inline(md: string): string {
   return md.split(/\$([^$]*)\$/).map((chunk, i) =>
-    i % 2 ? `<span class="math">${latexToHtml(chunk)}</span>`
+    i % 2 ? tex(chunk)
       : underline(esc(chunk)).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/\n/g, "<br>"),
   ).join("");
 }
@@ -190,7 +203,10 @@ export function render(md: string | null | undefined): string {
   return out.join("");
 }
 
+export const KATEX_CSS_URL = "/vendor/katex/katex.min.css";
 export const MATH_CSS = `
+.katex{font-size:1.05em}
+.katex .mord.text{font-family:inherit}
 .math{font-family:"Cambria Math","Latin Modern Math",Georgia,serif;font-style:italic}
 .math sup,.math sub{font-style:normal;font-size:.72em}
 .frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;font-size:.92em;margin:0 .15em}
