@@ -17,7 +17,7 @@ import argparse, collections, csv, json, os, re, sqlite3, sys
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
-DB = REPO / "out/original_upload.db"
+DB = Path(os.environ.get("OLEQS_ORIG_DB") or REPO / "out/original_upload.db")   # 分批建置時可指定不同暫存檔
 PER_DOC = 100
 SUBJ = {"數學": "數學", "國文": "國文", "物理": "自然", "化學": "自然", "生物": "自然", "地科": "自然",
         "歷史": "社會", "地理": "社會", "公民與社會": "社會"}

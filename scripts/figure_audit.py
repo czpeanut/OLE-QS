@@ -78,7 +78,13 @@ def feats(img):
 
 
 def scan():
-    refs, crops = inventory()
+    cache = OUT / "inventory.json"
+    if cache.is_file():
+        refs, crops = json.loads(cache.read_text(encoding="utf-8"))
+        crops = {k: tuple(v) for k, v in crops.items()}
+    else:
+        refs, crops = inventory()
+        cache.write_text(json.dumps([refs, crops], ensure_ascii=False), encoding="utf-8")
     done = set()
     sf = OUT / "stats.jsonl"
     if sf.is_file():
