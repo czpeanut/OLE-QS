@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>OLE 題庫組卷</title>
-<meta name="theme-color" content="#2547a8">
+<meta name="theme-color" content="#f7f4eb">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@500;700;900&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800;900&family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@500;700&display=swap">
 <style>
 /* 版面概念：方格紙桌面上攤著一張張「考卷」──鋼筆藍為主色、紅筆為重點色；
    左側範圍與章節、右側工具列與分段題目，底部常駐題籃列 */
@@ -405,6 +405,89 @@ table.list th{font-size:11.5px;color:var(--muted);letter-spacing:.08em;border-bo
 table.list tr{animation:rise .35s var(--ease) both}
 table.list td:first-child{font-family:var(--serif);font-weight:700}
 .tblwrap{overflow-x:auto}
+
+/* ════ 視覺與 Self-learning（讀向）一致：暖白底、墨黑字、電光藍主色、螢光綠強調、活力橙點綴；
+   平塗不用漸層；主元件＝墨黑描邊＋硬陰影；一般卡片＝白底細邊圓角。只改外觀，不動版面與功能 ════ */
+:root,:root[data-x]{
+  --desk:#f7f4eb; --grid:transparent; --paper:#fff; --sunk:#f3efe4; --line:#e6e1d4; --line-strong:#cfc8b6;
+  --ink:#17201f; --ink-2:#46504f; --muted:#6b7372;
+  --accent:#3155ff; --accent-2:#3155ff; --accent-ink:#fff; --accent-soft:#eef2ff; --accent-line:#b9c6ff;
+  --pen:#ff7a3d; --pen-soft:#fff0e8; --lime:#d5f544; --lime-soft:#effbc2;
+  --ok:#2443e0; --ok-soft:#eef2ff; --warn:#b06a00; --warn-soft:#fff0e8; --bad:#e0502a; --bad-soft:#fff0e8;
+  --shadow:0 1px 0 rgba(23,32,31,.04); --shadow-lift:0 14px 30px -20px rgba(23,32,31,.45); --hard:0 3px 0 #17201f;
+  --radius:12px; --serif:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+  --sans:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif; --head:Archivo,"Noto Sans TC",system-ui,sans-serif;
+  --chrome:#17201f; --chrome-ink:#f7f4eb; color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root{
+  --desk:#f7f4eb; --grid:transparent; --paper:#fff; --sunk:#f3efe4; --line:#e6e1d4; --line-strong:#cfc8b6;
+  --ink:#17201f; --ink-2:#46504f; --muted:#6b7372; --accent:#3155ff; --accent-2:#3155ff; --accent-ink:#fff; --accent-soft:#eef2ff; --accent-line:#b9c6ff;
+  --pen:#ff7a3d; --pen-soft:#fff0e8; --ok:#2443e0; --ok-soft:#eef2ff; --warn:#b06a00; --warn-soft:#fff0e8; --bad:#e0502a; --bad-soft:#fff0e8;
+  --shadow:0 1px 0 rgba(23,32,31,.04); --shadow-lift:0 14px 30px -20px rgba(23,32,31,.45); --chrome:#17201f; --chrome-ink:#f7f4eb}}
+body{background-image:none;background-color:var(--desk)}
+h1,h2,h3,.brand,.hero h1,.sec-h,.drawer header h2,.empty b{font-family:var(--sans);font-weight:900;letter-spacing:-.01em}
+.stem,.passage,.opts,.drawer .di .txt{font-family:"Noto Serif TC",var(--sans)}
+.qno,.rbar #total,.hero .stat b,.basket .n #b-n,.drawer .di .no,.badge-n{font-family:var(--head);font-weight:800}
+header{background:var(--desk);backdrop-filter:none;-webkit-backdrop-filter:none;border-bottom:1px solid var(--line)}
+nav.tabs button.on{color:var(--ink)}
+.tab-ink{height:4px;border-radius:0;background:var(--accent)}
+.badge-n{background:var(--pen);border:1.5px solid var(--ink);line-height:18px}
+.card{border-radius:12px;border-color:var(--line);box-shadow:var(--shadow)}
+.hero{border:2px solid var(--ink);box-shadow:0 4px 0 var(--ink)}
+.hero::before{background:none}
+.hero::after{content:"";position:absolute;top:0;right:0;width:150px;height:100%;pointer-events:none;
+  background:linear-gradient(115deg,transparent 0 38%,var(--accent) 38% 48%,transparent 48% 56%,var(--pen) 56% 66%,transparent 66% 74%,var(--lime) 74% 84%,transparent 84%)}
+.hero .stats{margin-right:150px}
+.hero h1 em{color:var(--ink)}
+.hero h1 em::after{background:var(--lime);height:9px}
+.hero .stat b{color:var(--accent)}
+/* 按鈕：一般＝白底細邊；主要＝電光藍＋墨黑描邊＋硬陰影 */
+.btn{border-radius:8px;border:1.5px solid var(--line-strong);background:var(--paper);font-weight:700}
+.btn:hover{border-color:var(--ink);background:var(--desk)}
+.btn.primary,.btn.primary:hover{background:var(--accent);border:2px solid var(--ink);color:#fff;box-shadow:var(--hard);filter:none}
+.btn.primary:hover{background:#2443e0}
+.btn.primary:active,.btn.rand:active{transform:translateY(2px);box-shadow:0 1px 0 var(--ink)}
+.btn.rand,.btn.rand:hover{background:var(--lime);border:2px solid var(--ink);color:var(--ink);box-shadow:var(--hard)}
+.btn.link{color:var(--accent)}
+select,input[type=text],input[type=number],input[type=search]{border-radius:8px;border:1.5px solid var(--line-strong)}
+select:focus,input:focus{border-color:var(--ink);box-shadow:0 0 0 3px var(--accent-soft)}
+/* 分段按鈕：選取中＝墨黑描邊＋硬陰影 */
+.seg button{border-radius:8px;background:var(--paper);border:1.5px solid var(--line);font-weight:500}
+.seg button:hover{border-color:var(--ink)}
+.seg button.on{background:var(--accent);border:2px solid var(--ink);color:#fff;box-shadow:0 2px 0 var(--ink)}
+.side h3,.tgrp > span,.units-head h3{font-family:var(--head);font-weight:800;color:var(--accent);letter-spacing:.12em}
+.unit{border-radius:8px}
+.unit:has(input:checked){background:var(--accent-soft)}
+.unit:has(input:checked)::before{width:4px;border-radius:0;background:var(--accent)}
+.pats{border-left-color:var(--line-strong)}
+.pats label:has(input:checked){background:var(--lime-soft);color:var(--ink);font-weight:700}
+.search input{border-radius:10px;background:var(--paper);border:2px solid var(--ink);box-shadow:var(--hard)}
+.search:focus-within svg{color:var(--accent)}
+.actives button{border:1.5px solid var(--ink);background:var(--lime);color:var(--ink);border-radius:6px}
+/* 題目卡：白底細邊；選取＝墨黑描邊＋硬陰影＋左側電光藍條 */
+.q{border-radius:12px;border:1.5px solid var(--line)}
+.q::before{border-left-color:var(--line-strong)}
+.q:hover{border-color:var(--ink);box-shadow:var(--shadow-lift)}
+.q.sel{border:2px solid var(--ink);box-shadow:0 4px 0 var(--ink)}
+.q.sel::before{border-left:4px solid var(--accent)}
+.q .mark path{stroke:var(--accent)}
+.add{border:2px solid var(--ink);color:var(--ink);border-radius:8px;box-shadow:0 2px 0 var(--ink)}
+.add:hover{background:var(--accent-soft)}
+.q.sel .add{background:var(--lime);border-color:var(--ink);color:var(--ink)}
+.sec-h::after{height:5px;width:54px;border-radius:0;background:var(--lime)}
+.sub-h::before{border-radius:0;background:var(--pen)}
+.ans{background:var(--lime);color:var(--ink);border:1.5px solid var(--ink);border-radius:6px}
+.tag{border-radius:6px}
+.tag.u{color:var(--accent);border-color:var(--accent-line);background:var(--accent-soft)}
+.pager button.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.diff.d1{color:var(--accent)}.diff.d2{color:#7f9a10}.diff.d3,.diff.d4,.diff.d5{color:var(--pen)}
+/* 底部題籃列：墨黑底＋螢光綠數字 */
+.basket{border-radius:14px;border:2px solid var(--ink);box-shadow:0 6px 0 rgba(23,32,31,.25)}
+.basket .n #b-n{color:var(--lime)}
+.basket .btn.primary{background:var(--lime);color:var(--ink);border-color:var(--lime);box-shadow:none}
+.fly{border-color:var(--ink);color:var(--ink);background:var(--lime)}
+.drawer{border-left:2px solid var(--ink)}
+.drawer header .x{border-radius:8px}
 </style>
 </head>
 <body>

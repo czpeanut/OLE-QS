@@ -31,6 +31,17 @@ button{padding:11px;border:0;border-radius:11px;background:linear-gradient(180de
 button:hover{filter:brightness(1.06)}button:active{transform:scale(.98)}
 .err{color:var(--pen);background:var(--pen-soft);border-radius:8px;padding:6px 10px;font-size:13px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* 與 Self-learning 同一套視覺 */
+:root{--desk:#f7f4eb;--grid:transparent;--paper:#fff;--sunk:#f7f4eb;--line:#e6e1d4;--ink:#17201f;--muted:#6b7372;--accent:#3155ff;--accent-2:#3155ff;--accent-soft:#eef2ff;--pen:#ff7a3d;--pen-soft:#fff0e8}
+@media (prefers-color-scheme:dark){:root{--desk:#f7f4eb;--paper:#fff;--sunk:#f7f4eb;--line:#e6e1d4;--ink:#17201f;--muted:#6b7372;--accent:#3155ff;--accent-2:#3155ff;--accent-soft:#eef2ff;--pen:#ff7a3d;--pen-soft:#fff0e8}}
+body{background-image:none}
+form{border:2px solid #17201f;border-radius:16px;box-shadow:0 6px 0 #17201f}
+form::before{border-left-color:#cfc8b6}
+h1{font-family:"Noto Sans TC",system-ui,sans-serif;letter-spacing:-.01em}
+input{border:1.5px solid #cfc8b6;border-radius:8px;background:#fff}
+button{background:#3155ff;border:2px solid #17201f;border-radius:8px;box-shadow:0 3px 0 #17201f}
+button:active{transform:translateY(2px);box-shadow:0 1px 0 #17201f}
 </style></head>
 <body><form method="post" action="/api/login" id="f">
 <svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect x="8" y="3" width="19" height="24" rx="3" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.4" transform="rotate(9 17 15)"/><rect x="5" y="5" width="19" height="24" rx="3" fill="var(--paper)" stroke="var(--accent)" stroke-width="1.6"/><path d="M9 11.5h11M9 15.8h11M9 20.1h6" stroke="var(--accent)" stroke-width="1.5" stroke-linecap="round" opacity=".5"/><path class="chk" d="M15.5 21.8l3.3 3.3 8.2-9.4" fill="none" stroke="var(--pen)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
