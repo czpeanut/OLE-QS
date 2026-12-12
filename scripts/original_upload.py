@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """高中原創（AI 自命題）題上站：清理後的 ORIG_CLEAN.jsonl → Supabase，來源標「原創」。
 
-  python scripts/original_upload.py build  <clean 資料夾>   # 組成虛擬卷、轉成資料列（暫存 SQLite：out/original_upload.db）
+  python scripts/original_upload.py build  <clean 資料夾> [--suffix r5 --status needs_review --flag 待審題]   # 組成虛擬卷、轉成資料列（暫存 SQLite：out/original_upload.db）
   python scripts/original_upload.py upload                  # 寫入 Supabase（只動原創卷：doc_orig_*）
   python scripts/original_upload.py pull <題目id清單.csv|txt> [--reason 說明]   # 審完有問題的題「抽出來」：標成剔除（網站不再選到），可還原
   python scripts/original_upload.py restore <題目id清單.csv|txt>               # 把抽出來的題放回去
@@ -26,9 +26,10 @@ SEC = {"single": "單選題", "multiple": "多選題", "fill": "填充題", "cal
 sys.path.insert(0, str(REPO / "scripts"))
 
 
-def build(src: Path) -> int:
+def build(src: Path, suffix: str = "", status: str = "", flag: str = "") -> int:
     import yaml
-    rows = [json.loads(l) for l in (src / "ORIG_CLEAN.jsonl").read_text(encoding="utf-8").splitlines() if l.strip()]
+    rows = [json.loads(l) for f in ("ORIG_CLEAN.jsonl", "ORIG_EXTRA.jsonl") if (src / f).is_file()
+            for l in (src / f).read_text(encoding="utf-8").splitlines() if l.strip()]
     units = yaml.safe_load((REPO / "data/curriculum/senior.yaml").read_text(encoding="utf-8"))["subjects"]
     chap = {str(u["code"]): (b["book"], u.get("chapter_title") or "") for bs in units.values() for b in bs for u in b["units"]}
     DB.parent.mkdir(exist_ok=True)
@@ -53,7 +54,7 @@ def build(src: Path) -> int:
                 chunk = qs[i:i + PER_DOC]
                 order = [t for t in SEC if any(r["type"] == t for r in chunk)]
                 sections = [{"ord": k + 1, "name": SEC[t], "count": sum(1 for r in chunk if r["type"] == t)} for k, t in enumerate(order)]
-                doc_id = f"doc_orig_{CODE[subj]}_{slug}_{n:03d}"
+                doc_id = f"doc_orig_{CODE[subj]}_{slug}_{suffix + '_' if suffix else ''}{n:03d}"
                 questions, num = [], collections.Counter()
                 for r in chunk:
                     num[r["type"]] += 1
@@ -76,7 +77,7 @@ def build(src: Path) -> int:
                     questions.append(q)
                     total += 1
                 d = {"document": {
-                        "id": doc_id, "title": f"AI原創題庫 {subj}｜{book} 第{n}份", "school": "原創題庫", "exam_name": "AI原創題庫",
+                        "id": doc_id, "title": f"AI原創題庫 {subj}｜{book} {suffix + ' ' if suffix else ''}第{n}份", "school": "原創題庫", "exam_name": "AI原創題庫",
                         "academic_year_roc": 115, "semester": sem, "exam_seq": None, "grade": grade, "subject": SUBJ[subj],
                         "sub_subject": subj if SUBJ[subj] != subj else None, "scope_note": book, "city": "原創", "school_short": "原創",
                         "level": "senior", "sections": sections},
@@ -95,6 +96,11 @@ def build(src: Path) -> int:
                 "select id, 'origin', 'AI原創', 0, 'agent' from question where status != 'rejected'")
     con.executemany("insert into tag (question_id, axis, value, is_primary, labeled_by) values (?, 'flag', '難度未校準', 0, 'agent')",
                     [(i,) for i in flags])
+    if status:
+        con.execute("update question set status = ? where status != 'rejected'", (status,))
+    if flag:
+        con.execute("insert into tag (question_id, axis, value, is_primary, labeled_by) "
+                    "select id, 'flag', ?, 0, 'agent' from question where status != 'rejected'", (flag,))
     con.commit()
     n = {t: con.execute(f"select count(*) from {t}").fetchone()[0] for t in
          ("document", "question", "option", "tag", "question_source", "question_fts")}
@@ -106,7 +112,7 @@ def build(src: Path) -> int:
     return 0
 
 
-def web_counts() -> int:
+def web_counts(name: str = "r1") -> int:
     """把原創題的單元題數加進網站靜態資料 web/lib/data/counts.json（可重跑：先扣掉上次加的）。"""
     f = REPO / "web/lib/data/counts.json"
     c = json.loads(f.read_text(encoding="utf-8"))
@@ -120,15 +126,18 @@ def web_counts() -> int:
     acc: dict = {}
     for r in c["units"]:
         acc[tuple(r[:6])] = acc.get(tuple(r[:6]), 0) + r[6]
-    for r in c.get("origin_units", []):          # 扣掉上次加的
+    ob = c.setdefault("origin_batches", {})
+    if "origin_units" in c and "r1" not in ob:   # 舊格式：第一批
+        ob["r1"] = {"units": c.pop("origin_units"), "subjects": c.pop("origin_subjects", {})}
+    for r in ob.get(name, {}).get("units", []):  # 扣掉同一批上次加的
         acc[tuple(r[:6])] = acc.get(tuple(r[:6]), 0) - r[6]
     for r in new:
         acc[tuple(r[:6])] = acc.get(tuple(r[:6]), 0) + r[6]
     c["units"] = [list(k) + [v] for k, v in acc.items() if v > 0]
-    prev = c.get("origin_subjects", {})
+    prev = ob.get(name, {}).get("subjects", {})
     for k in set(prev) | set(subj):
         c["subjects"][k] = c["subjects"].get(k, 0) - prev.get(k, 0) + subj.get(k, 0)
-    c["origin_units"], c["origin_subjects"] = new, subj
+    ob[name] = {"units": new, "subjects": subj}
     f.write_text(json.dumps(c, ensure_ascii=False), encoding="utf-8")
     print(f"原創單元題數 {len(new):,} 筆、原創題 {sum(subj.values()):,} 題已併入 counts.json")
     return 0
@@ -172,17 +181,20 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sp = ap.add_subparsers(dest="cmd", required=True)
     b = sp.add_parser("build"); b.add_argument("src", type=Path)
+    b.add_argument("--suffix", default="", help="卷 id 批次後綴（避免與已上線的卷撞號），如 r5")
+    b.add_argument("--status", default="", help="題目狀態，如 needs_review（待審題）")
+    b.add_argument("--flag", default="", help="另加 flag 標籤，如 待審題")
     sp.add_parser("upload")
-    sp.add_parser("web-counts")
+    w = sp.add_parser("web-counts"); w.add_argument("--name", default="r1", help="批次名（與 build --suffix 同）")
     p = sp.add_parser("pull"); p.add_argument("ids", type=Path); p.add_argument("--reason", default="審題後抽出（原創題）")
     r = sp.add_parser("restore"); r.add_argument("ids", type=Path)
     a = ap.parse_args()
     if a.cmd == "build":
-        return build(a.src)
+        return build(a.src, a.suffix, a.status, a.flag)
     if a.cmd == "upload":
         return upload()
     if a.cmd == "web-counts":
-        return web_counts()
+        return web_counts(a.name)
     ids = ids_from(a.ids)
     print(f"{'抽出' if a.cmd == 'pull' else '放回'} {set_status(ids, 'rejected' if a.cmd == 'pull' else 'reviewed', a.reason if a.cmd == 'pull' else None):,} 題")
     return 0
