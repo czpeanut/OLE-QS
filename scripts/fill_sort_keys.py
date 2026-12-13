@@ -8,8 +8,8 @@
 排列規則同 build_sort_keys.py：
 1. 作答形式：選擇 → 填充 → 應用（計算、問答）→ 其他（是非、配合、題組）
 2. 科目、年級、學期，課綱單元代號順序（自然排序，例 ES-1-2-10 在 ES-1-2-9 之後）
-3. 題型目錄順序（pattern 的 T 編號）
-4. 難度由易到難
+3. 同單元內單選、多選分開（單選在前），各自難度由易到難
+4. 同難度再依題型目錄順序（pattern 的 T 編號）
 5. 新的學年度在前，同卷依原題號
 同一題組（共用文章或圖）排在一起，位置以題組第一題為準；parent_id 指向題組第一題。
 
@@ -32,6 +32,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 from senior_upload import env  # noqa: E402
 from build_sort_keys import STEP, fmt_of, is_drill, natural  # noqa: E402
 
+TYPE_ORD = {"single": 0, "multiple": 1, "fill": 2, "calc": 3, "essay": 4, "tf": 5, "matching": 6}
 url, H = env()
 url = url.rstrip("/") + "/rest/v1"
 s = requests.Session()
@@ -102,7 +103,8 @@ def main() -> int:
         fmt = 9 if subject == "國文" and not grouped and is_drill(r["type"], r["stem_md"] or "", "") else fmt_of(subject, r["type"], grouped)
         m = re.search(r":T(\d+)", pats.get(r["id"], ""))
         keys[r["id"]] = (fmt, subject, d.get("grade") or 0, d.get("semester") or 0, r.get("unit_subject") or "",
-                         natural(r.get("unit_code") or "~"), int(m.group(1)) if m else 99, r.get("difficulty") or 9,
+                         natural(r.get("unit_code") or "~"), TYPE_ORD.get(r["type"], 9), r.get("difficulty") or 9,
+                         int(m.group(1)) if m else 99,
                          -(d.get("academic_year_roc") or 0), r["document_id"], r["section_ord"] or 0, r["number"] or 0)
         if grouped:
             blocks[(r["document_id"], r.get("shared_asset_key") or gstem[:200])].append(r["id"])
