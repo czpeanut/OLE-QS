@@ -230,7 +230,7 @@ figure { margin: 4px 0; text-align: center; break-inside: avoid; }
 figure img { max-width: 100%; height: auto; }
 .opt .oc { flex: 1; min-width: 0; } .opt img { display: block; max-width: 100%; margin: 1px 0 3px; }
 figcaption { font-size: .8em; }
-.lines { margin-top: 4px; } .lines .ln { border-bottom: 1px solid #999; height: 2em; }
+.lines { margin-top: 4px; } .lines .ln { height: 2em; }   /* 計算題只留白，不畫橫線 */
 .cite { margin-top: .25em; font-size: .68em; color: #777; text-align: right; line-height: 1.3; }
 .ans { color: #b00; font-weight: 700; } .ans .warn { font-weight: 400; font-size: .8em; margin-left: .4em; }
 .kmeta { font-size: .75em; color: #666; }
