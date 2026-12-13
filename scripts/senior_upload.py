@@ -213,7 +213,7 @@ def upload(only: str | None = None) -> int:
         for r in rows(sql, drop, jc, bc):
             batch.append(r)
             n += 1
-            if len(batch) >= 500:
+            if len(batch) >= (100 if table == "question_search" else 500):   # 搜尋索引寫入較重，批次小一點免逾時
                 call("POST", table, body=batch, prefer=prefer)
                 batch = []
         if batch:
