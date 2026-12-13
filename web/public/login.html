@@ -41,15 +41,32 @@ form::before{border-left:1px dashed #7DD3FC}
 h1{font-family:"Noto Sans TC",sans-serif;font-weight:700;letter-spacing:.06em}
 .sub{font-family:Rajdhani,"Noto Sans TC",sans-serif;font-weight:700;letter-spacing:.12em;color:#0284C7}
 input{border-radius:0;border:1px solid #94A3B8;background:#F4F8FC}
-button{background:#0284C7;border-radius:0;box-shadow:none;clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,0 100%)}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes hudScan{0%{transform:translateX(-100%)}100%{transform:translateX(220%)}}
+button{background:#0284C7;border-radius:0;box-shadow:none;clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,0 100%);display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:transform .16s cubic-bezier(.22,1,.36,1),filter .15s,opacity .15s}
 button:hover{transform:translateX(3px)}
+button:active{transform:translateX(1px) scale(.985)}
+button.is-busy{opacity:.82;pointer-events:none;transform:none}
+button.is-busy::before{content:"";width:14px;height:14px;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite}
+.scan-bar{position:absolute;left:0;right:0;top:0;height:2px;overflow:hidden;opacity:0;transition:opacity .2s}
+.scan-bar.on{opacity:1}
+.scan-bar::after{content:"";display:block;width:45%;height:100%;background:linear-gradient(90deg,transparent,#38bdf8,#0284c7,transparent);animation:hudScan 1.1s ease-in-out infinite}
 </style></head>
 <body><form method="post" action="/api/login" id="f">
+<div class="scan-bar" id="scan" aria-hidden="true"></div>
 <svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect x="8" y="3" width="19" height="24" rx="3" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.4" transform="rotate(9 17 15)"/><rect x="5" y="5" width="19" height="24" rx="3" fill="var(--paper)" stroke="var(--accent)" stroke-width="1.6"/><path d="M9 11.5h11M9 15.8h11M9 20.1h6" stroke="var(--accent)" stroke-width="1.5" stroke-linecap="round" opacity=".5"/><path class="chk" d="M15.5 21.8l3.3 3.3 8.2-9.4" fill="none" stroke="var(--pen)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
 <h1>雲端題庫系統</h1><div class="sub">請輸入通行碼</div>
 <input type="password" name="code" autofocus required autocomplete="current-password" aria-label="通行碼">
 <div class="err" id="err" hidden>通行碼不正確，請再試一次</div>
-<button>進入</button>
+<button id="btn">進入</button>
 </form>
-<script>if (location.search.includes("err")) { document.getElementById("err").hidden = false; document.getElementById("f").classList.add("bad") }</script>
+<script>
+const f = document.getElementById("f"), btn = document.getElementById("btn"), scan = document.getElementById("scan");
+if (location.search.includes("err")) { document.getElementById("err").hidden = false; f.classList.add("bad"); }
+f.addEventListener("submit", () => {
+  btn.classList.add("is-busy");
+  btn.textContent = "驗證中…";
+  scan.classList.add("on");
+});
+</script>
 </body></html>

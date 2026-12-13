@@ -66,14 +66,14 @@ async function shape(rows: Row[]): Promise<Q[]> {
       assets: [...(r.asset ?? [])].sort((a: Row, b: Row) => (a.key < b.key ? -1 : 1)),
       citation: citation(r.question_source ?? []), book: bookName(d.grade, d.semester), subject: d.subject,
       unit: r.unit_code ? { publisher: r.unit_publisher, subject: r.unit_subject, code: r.unit_code, title: r.unit_title, chapter: r.unit_chapter } : null,
-      difficulty: r.difficulty ?? null, pattern: pattern(r.ptag), sort_key: r.sort_key ?? null,
+      difficulty: r.difficulty ?? null, pattern: pattern(r.ptag, d.subject, r.unit_subject), sort_key: r.sort_key ?? null,
     };
   });
 }
 
-function pattern(tags: Row[] | null): { key: string; name: string } | null {
+function pattern(tags: Row[] | null, subject?: string, sub?: string | null): { key: string; name: string } | null {
   const t = (tags ?? []).find((x) => x.axis === "pattern");
-  const name = t ? patternName(t.value) : null;
+  const name = t ? patternName(t.value, subject, sub) : null;
   return t && name ? { key: t.value, name } : null;
 }
 
