@@ -67,9 +67,15 @@ def fetch_null() -> list[dict]:
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--cache", type=Path, help="讀過的題目存在這裡，重跑直接用；寫回進度記在 <cache>.done，中斷可續")
     ap.add_argument("--exclude", default="", help="略過卷號符合此正規表示式的題目（例：正在上傳中的卷）")
     a = ap.parse_args()
-    rows = fetch_null()
+    if a.cache and a.cache.is_file():
+        rows = json.loads(a.cache.read_text(encoding="utf-8"))
+    else:
+        rows = fetch_null()
+        if a.cache:
+            a.cache.write_text(json.dumps(rows, ensure_ascii=False), encoding="utf-8")
     if a.exclude:
         rows = [r for r in rows if not re.search(a.exclude, r["document_id"])]
     print(f"待排 {len(rows):,} 題", flush=True)
@@ -81,15 +87,21 @@ def main() -> int:
         ch = "in.(" + ",".join(f'"{x}"' for x in ids[i:i + 40]) + ")"
         for d in get("document", {"select": "id,subject,grade,semester,academic_year_roc", "id": ch}, "0-999"):
             docs[d["id"]] = d
-    pats, need, last = {}, {r["id"] for r in rows}, 0
-    while True:                                    # 題型標籤整批依 id 分頁讀，比逐題查快
-        page = get("tag", {"select": "id,question_id,value", "axis": "eq.pattern", "id": f"gt.{last}", "order": "id"}, "0-999")
-        if not page:
-            break
-        for x in page:
-            if x["question_id"] in need:
-                pats[x["question_id"]] = x["value"]
-        last = page[-1]["id"]
+    pcache = Path(str(a.cache) + ".pats") if a.cache else None
+    if pcache and pcache.is_file():
+        pats = json.loads(pcache.read_text(encoding="utf-8"))
+    else:
+        pats, need, last = {}, {r["id"] for r in rows}, 0
+        while True:                                    # 題型標籤整批依 id 分頁讀，比逐題查快
+            page = get("tag", {"select": "id,question_id,value", "axis": "eq.pattern", "id": f"gt.{last}", "order": "id"}, "0-999")
+            if not page:
+                break
+            for x in page:
+                if x["question_id"] in need:
+                    pats[x["question_id"]] = x["value"]
+            last = page[-1]["id"]
+        if pcache:
+            pcache.write_text(json.dumps(pats, ensure_ascii=False), encoding="utf-8")
     print(f"題型標籤 {len(pats):,}", flush=True)
     # 每個作答形式現有的最大名次：新排的接在後面
     # 起點固定在國中歷屆題（build_sort_keys.py 排的）最大名次之後；重跑時整批重新排，不會斷成兩段
@@ -124,6 +136,8 @@ def main() -> int:
     print("各作答形式新增：", dict(n), "起點：", start, flush=True)
     if a.dry_run:
         return 0
+    prog = Path(str(a.cache) + ".done") if a.cache else None
+    skip = int(prog.read_text()) if prog and prog.is_file() else 0
     batch, done, t0 = [], 0, time.time()
     hdr = {**H, "Content-Type": "application/json", "Prefer": "resolution=merge-duplicates,return=minimal"}
 
@@ -139,13 +153,17 @@ def main() -> int:
                 pass
             time.sleep(2 ** k)
         raise RuntimeError("寫回失敗")
-    for r in rows:
+    for k, r in enumerate(rows):
+        if k < skip:
+            continue
         r["sort_key"] = sk[r["id"]]
         if r["id"] in parent:
             r["parent_id"] = parent[r["id"]]          # 與 build_sort_keys.py 相同：題組每題（含第一題）都指向第一題
         batch.append(r)
         if len(batch) >= 500:
             send(batch); done += len(batch); batch = []
+            if prog:
+                prog.write_text(str(skip + done))
             if done % 20000 == 0:
                 print(f"  寫回 {done:,}（{time.time() - t0:.0f} 秒）", flush=True)
     if batch:
