@@ -4,7 +4,7 @@
 寫入：
   data/curriculum/junior_patterns/<科目>/<unit_id>.json   題型目錄（進 repo）
   question.difficulty            只補資料庫裡沒有難度的題
-  tag pattern  value ＝ <單元鍵>:<題型代號>   單元鍵＝<出版社|共用>_<年級>-<學期>_<單元代號>
+  tag pattern  value ＝ <單元鍵>:<題型代號>   單元鍵＝<子科目>_<出版社|共用>_<年級>-<學期>_<單元代號>
   tag dimension value ＝ <科目>:<向度代號>（國文、英語）
   tag flag 難度未校準
 先存回復檔 out/p2_rollback_*.json。
@@ -27,7 +27,7 @@ for u in idx:
     if not (src / "out" / uid / "catalog.json").is_file():   # 尚未交回的單元（部分交件）略過
         continue
     pub = u["出版社"] or "共用"
-    key = f'{pub}_{u["年級"]}-{u["學期"]}_{u["單元代號"]}'
+    key = f'{u["子科目"]}_{pub}_{u["年級"]}-{u["學期"]}_{u["單元代號"]}'   # 子科目要放進鍵：各子科節次代號會重複
     cat = json.loads((src / "out" / uid / "catalog.json").read_text(encoding="utf-8"))
     if "types" not in cat and len(cat) == 1:  # 也接受 {單元鍵: {title, types}} 的數學目錄格式
         cat = next(iter(cat.values()))
