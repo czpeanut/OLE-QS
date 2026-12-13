@@ -174,14 +174,14 @@ def upload(only: str | None = None) -> int:
                     raise
                 time.sleep(2 ** attempt)
         ids = [x["id"] for x in r.json()]
-        for i in range(0, len(ids), 3):         # 刪題目會觸發級聯檢查，一次 3 題免逾時
-            chunk = "in.(" + ",".join(f'"{x}"' for x in ids[i:i + 3]) + ")"
+        for i in range(0, len(ids), 1):         # 刪題目會觸發級聯與 parent_id 檢查，一次 1 題免逾時
+            chunk = "in.(" + ",".join(f'"{x}"' for x in ids[i:i + 1]) + ")"
             for t in ("option", "tag", "question_source", "question_search", "asset", "paper_item"):
                 call("DELETE", t, {"question_id": chunk})
             call("DELETE", "question", {"id": chunk})
         for t in ("asset", "section"):
             call("DELETE", t, {"document_id": f"eq.{doc_id}"})
-    with ThreadPoolExecutor(6) as pool:
+    with ThreadPoolExecutor(8) as pool:
         list(pool.map(wipe, docs))
     print(f"已清除 {len(docs)} 卷的舊資料", flush=True)
 
