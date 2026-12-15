@@ -512,6 +512,7 @@ select:focus,input:focus{border-color:var(--accent);box-shadow:0 0 0 2px rgba(2,
 </style>
 </head>
 <body>
+<div id="top-progress" class="top-progress" aria-hidden="true"></div>
 <header>
   <a class="brand" href="/"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="8" y="3" width="19" height="24" rx="3" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5" transform="rotate(9 17 15)"/><rect x="5" y="5" width="19" height="24" rx="3" fill="var(--paper)" stroke="var(--accent)" stroke-width="1.8"/><path d="M9 11.5h11M9 15.8h11M9 20.1h6" stroke="var(--accent)" stroke-width="1.6" stroke-linecap="round" opacity=".5"/><path d="M15.5 21.8l3.3 3.3 8.2-9.4" fill="none" stroke="var(--pen)" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/></svg><span>雲端題庫系統</span><small>CLOUD QUESTION BANK</small></a>
   <nav class="tabs">
@@ -625,7 +626,10 @@ select:focus,input:focus{border-color:var(--accent);box-shadow:0 0 0 2px rgba(2,
     </div>
     <div class="preview">
       <div class="cbar"><strong>預覽</strong><span class="muted" id="pv-note" style="font-size:13px"></span><span class="sp"></span><button class="btn" id="pv-refresh">重新整理</button></div>
-      <iframe id="pv" title="試卷預覽"></iframe>
+      <div class="pv-wrap" id="pv-wrap">
+        <div class="pv-loading" id="pv-load" hidden><div class="hud-ring"></div><span>排版預覽產生中…</span></div>
+        <iframe id="pv" title="試卷預覽"></iframe>
+      </div>
     </div>
   </div>
 </section>
@@ -725,11 +729,39 @@ function openRand(){
   seg($("#r-mix"), MIX_OPTS, R.mix, v => R.mix = v);
   $("#rand").hidden = $("#drawer-bg").hidden = false; $("#basket").hidden = true; document.body.style.overflow = "hidden";
 }
-function closeRand(){ $("#rand").hidden = $("#drawer-bg").hidden = true; document.body.style.overflow = ""; refreshCount() }
+// ── 動畫與載入共用 Helper（Agent U） ──
+let _pendingApi = 0;
+function setTopLoad(d){
+  _pendingApi = Math.max(0, _pendingApi + d);
+  $("#top-progress")?.classList.toggle("on", _pendingApi > 0);
+}
+async function withBusy(btn, busyText, fn){
+  if (!btn || btn.classList.contains("is-busy")) return;
+  const orig = btn.textContent;
+  btn.classList.add("is-busy"); btn.disabled = true;
+  if (busyText) btn.textContent = busyText;
+  try { return await fn(); }
+  finally { btn.classList.remove("is-busy"); btn.disabled = false; if (busyText) btn.textContent = orig; }
+}
+function closeAnim(el, cls, done){
+  if (!el || el.hidden) return done?.();
+  if (matchMedia("(prefers-reduced-motion:reduce)").matches) { el.hidden = true; return done?.(); }
+  el.classList.add(cls);
+  const end = () => { el.classList.remove(cls); el.hidden = true; done?.(); };
+  el.addEventListener("animationend", end, {once:true});
+  setTimeout(() => { if (el.classList.contains(cls)) end(); }, 300);
+}
+function closeRand(){
+  closeAnim($("#drawer-bg"), "closing");
+  closeAnim($("#rand"), "closing", () => { document.body.style.overflow = ""; refreshCount(); });
+}
 $("#r-quick").onclick = e => { const b = e.target.closest("button"); if (b) $("#r-n").value = b.dataset.v };
 async function doRand(){
   const n = Math.max(1, Math.min(100, +$("#r-n").value || 10)); $("#r-n").value = n;
-  $("#r-go").disabled = true; $("#r-go").classList.add("spin"); $("#r-go span").textContent = "抽題中…"; $("#r-list").innerHTML = ""; $("#r-note").hidden = true;
+  $("#r-go").disabled = true; $("#r-go").classList.add("spin"); $("#r-go span").textContent = "抽題中…";
+  $("#r-again")?.classList.add("is-busy"); if ($("#r-again")) $("#r-again").disabled = true;
+  $("#r-list").innerHTML = '<div class="skel-mini"></div><div class="skel-mini"></div><div class="skel-mini"></div>';
+  $("#r-note").hidden = true;
   try {
     const out = await (await api("/api/random", {method:"POST", headers:{"Content-Type":"application/json"},
       body:JSON.stringify({...filters(), n, spread:R.spread, mix:R.mix, exclude:$("#r-excl").checked ? basket.ids : []})})).json();
@@ -743,8 +775,9 @@ async function doRand(){
       + (m.易 + m.中 + m.難 ? `<div class="mixtext" style="padding:8px">難度　易 ${m.易}・中 ${m.中}・難 ${m.難}</div>` : "");
     $("#r-foot").hidden = !out.items.length;
     $("#r-list").scrollIntoView({block:"start", behavior:"smooth"});
-  } catch (e) { $("#r-note").textContent = "抽題失敗：" + e.message; $("#r-note").hidden = false }
+  } catch (e) { $("#r-list").innerHTML = ""; $("#r-note").textContent = "抽題失敗：" + e.message; $("#r-note").hidden = false }
   $("#r-go").disabled = false; $("#r-go").classList.remove("spin"); $("#r-go span").textContent = "抽題";
+  $("#r-again")?.classList.remove("is-busy"); if ($("#r-again")) $("#r-again").disabled = false;
 }
 function addRand(go){
   R.items.forEach(add); persist(); renderList();
@@ -760,7 +793,10 @@ $("#r-add-go").onclick = () => addRand(true);
 
 // ── 已選題目面板 ──
 function openDrawer(){ renderDrawer(); $("#drawer").hidden = $("#drawer-bg").hidden = false; $("#basket").hidden = true; document.body.style.overflow = "hidden"; $("#d-close").focus() }
-function closeDrawer(){ $("#drawer").hidden = $("#drawer-bg").hidden = true; document.body.style.overflow = ""; refreshCount() }
+function closeDrawer(){
+  closeAnim($("#drawer-bg"), "closing");
+  closeAnim($("#drawer"), "closing", () => { document.body.style.overflow = ""; refreshCount(); });
+}
 function renderDrawer(){
   const n = basket.ids.length, m = mix();
   $("#d-n").textContent = n;
@@ -780,10 +816,14 @@ $("#drawer-bg").onclick = () => { if (!$("#rand").hidden) closeRand(); else clos
 document.addEventListener("keydown", e => { if (e.key !== "Escape") return; if (!$("#rand").hidden) closeRand(); else if (!$("#drawer").hidden) closeDrawer() });
 $("#d-go").onclick = () => { closeDrawer(); show("compose") };
 $("#d-list").onclick = e => { const b = e.target.closest(".rm"); if (!b) return;
-  const id = b.closest(".di").dataset.id; remove(id); persist(); renderDrawer();
-  // 選題清單上的卡片同步取消
-  const card = document.querySelector(`.q[data-id="${CSS.escape(id)}"]`);
-  if (card) { card.classList.remove("sel"); const a = card.querySelector(".add"); a.textContent = "＋ 加入"; a.setAttribute("aria-pressed", false) } };
+  const row = b.closest(".di"), id = row.dataset.id;
+  row.classList.add("removing");
+  setTimeout(() => {
+    remove(id); persist(); renderDrawer();
+    const card = document.querySelector(`.q[data-id="${CSS.escape(id)}"]`);
+    if (card) { card.classList.remove("sel"); const a = card.querySelector(".add"); a.textContent = "＋ 加入"; a.setAttribute("aria-pressed", false) }
+  }, matchMedia("(prefers-reduced-motion:reduce)").matches ? 0 : 220);
+};
 let dClearArmed = 0;
 $("#d-clear").onclick = () => {
   if (Date.now() - dClearArmed > 3000) { dClearArmed = Date.now(); $("#d-clear").textContent = "再點一次清空"; setTimeout(() => $("#d-clear").textContent = "清空", 3000); return }
@@ -827,7 +867,12 @@ document.querySelectorAll("nav.tabs button").forEach(b => b.onclick = () => show
 $("#go-compose").onclick = () => show("compose");
 function show(tab){
   document.querySelectorAll("nav.tabs button").forEach(b => b.classList.toggle("on", b.dataset.tab === tab));
-  for (const t of ["pick","compose","papers"]) $("#tab-"+t).hidden = t !== tab;
+  for (const t of ["pick","compose","papers"]) {
+    const sec = $("#tab-"+t), active = t === tab;
+    sec.hidden = !active;
+    sec.classList.remove("tab-enter");
+    if (active) { void sec.offsetWidth; sec.classList.add("tab-enter"); }
+  }
   moveInk();
   refreshCount();
   if (tab === "compose") { renderItems(); preview() }
@@ -836,7 +881,11 @@ function show(tab){
 }
 
 // ── 篩選 ──
-async function api(path, opt){ const r = await fetch(path, opt); if (!r.ok) throw new Error((await r.text()).slice(0,200)); return r }
+async function api(path, opt){
+  setTopLoad(1);
+  try { const r = await fetch(path, opt); if (!r.ok) throw new Error((await r.text()).slice(0,200)); return r; }
+  finally { setTopLoad(-1); }
+}
 function seg(el, list, val, onPick){
   el.innerHTML = list.map(([v, t]) => `<button type="button" data-v="${esc(v)}" class="${v === val ? "on" : ""}" aria-pressed="${v === val}">${esc(t)}</button>`).join("");
   el.onclick = e => { const b = e.target.closest("button"); if (!b) return;
@@ -844,6 +893,7 @@ function seg(el, list, val, onPick){
     onPick(b.dataset.v) };
 }
 async function init(){
+  $("#units").innerHTML = '<div class="unit-skel"></div>'.repeat(6);
   TAX = await (await api("/api/taxonomy")).json();
   $("#stat").textContent = `收錄 ${TAX.total.toLocaleString()} 題`;
   $('[data-count="hs-total"]') && countUp($('[data-count="hs-total"]'), TAX.total);
@@ -894,23 +944,24 @@ async function loadUnits(){
   const [g, s] = F.book.split("-");
   const qs = new URLSearchParams({subject:F.subject, grade:g, semester:s, publisher:F.pub});
   if (F.sub) qs.set("sub", F.sub);
+  $("#units").innerHTML = '<div class="unit-skel"></div>'.repeat(6);
   UNITS = await (await api("/api/units?" + qs)).json();
   F.units.clear(); F.patterns.clear();
   $("#units-title").textContent = F.subject === "英語" ? "文法主題" : senior() ? "章節・標準單元" : `章節・${F.pub}版`;
   $("#u-note").textContent = F.subject === "英語" ? "跨版本主題" : senior() ? "高中各版本對齊成標準單元；列出這學期考過的單元" : TAX.merged.includes(F.subject) ? "三版本節次對齊，題數合併計算" : "";
-  renderUnits(); search(0);
+  renderUnits(true); search(0);
 }
-function renderUnits(){
-  let html = "", ch = null;
+function renderUnits(animate = false){
+  let html = "", ch = null, ui = 0;
   const hide0 = $("#u-hide0").checked;
   for (const u of UNITS) {
     if (hide0 && !u.count && !F.units.has(u.key)) continue;
     const head = u.chapter || (u.subject !== F.subject ? u.subject : null);
     if (head !== ch) { ch = head; if (head) html += `<div class="unit-ch">${esc(head)}</div>` }
     const lessons = u.lessons && Object.keys(u.lessons).length ? ` title="${esc(Object.entries(u.lessons).map(([p,l]) => p+" "+l).join("、"))}"` : "";
-    html += `<label class="unit ${u.count ? "" : "zero"}"${lessons}><input type="checkbox" data-c="${esc(u.key)}" ${F.units.has(u.key) ? "checked" : ""}>
+    html += `<label class="unit ${u.count ? "" : "zero"}${animate ? " anim-u" : ""}" style="${animate ? `--ui:${Math.min(ui++, 18)}` : ""}"${lessons}><input type="checkbox" data-c="${esc(u.key)}" ${F.units.has(u.key) ? "checked" : ""}>
       <span class="code">${esc(u.code)}</span><span>${esc(u.title)}</span><span class="c">${u.count.toLocaleString()}</span></label>`;
-    // 勾選的單元底下列出題型（數學）
+    // 勾選的單元底下列出題型
     if (F.units.has(u.key) && u.patterns?.length)
       html += `<div class="pats"><div class="hint">題型（可複選）</div>${u.patterns.map(p => `<label title="${esc(p.desc)}"><input type="checkbox" data-p="${esc(p.key)}" ${F.patterns.has(p.key) ? "checked" : ""}>
         <span>${esc(p.name)}</span><span class="c">${p.n.toLocaleString()}</span></label>`).join("")}</div>`;
@@ -1065,6 +1116,10 @@ function renderList(){
       </div><svg class="mark" viewBox="0 0 46 40" aria-hidden="true"><path d="M4 21.5c3.2 2.6 7 7.4 9.6 11.6C20 21 30.5 10 42.5 4" fill="none" stroke="var(--pen)" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" style="--len:64"/></svg></article>`;
   });
   $("#list").innerHTML = html;
+  $("#list").querySelectorAll("img").forEach(img => {
+    if (img.complete) img.classList.add("loaded");
+    else img.addEventListener("load", () => img.classList.add("loaded"), {once:true});
+  });
   $("#list").querySelectorAll(".opts").forEach(sizeOpts);
   // 短文章不用「展開全文」
   $("#list").querySelectorAll(".passage").forEach(p => { if (p.scrollHeight <= p.clientHeight + 4) { p.classList.add("open"); p.querySelector(".more-btn").remove() } });
@@ -1125,11 +1180,20 @@ function renderItems(){
     || '<div class="empty"><b>還沒有選題</b>回「題庫選題」加入題目</div>';
 }
 $("#items").onclick = e => { const b = e.target.closest("button"); if (!b) return;
-  const id = b.closest(".it").dataset.id, i = basket.ids.indexOf(id);
-  if (b.dataset.a === "del") remove(id);
-  if (b.dataset.a === "up" && i > 0) [basket.ids[i-1], basket.ids[i]] = [basket.ids[i], basket.ids[i-1]];
-  if (b.dataset.a === "down" && i < basket.ids.length-1) [basket.ids[i+1], basket.ids[i]] = [basket.ids[i], basket.ids[i+1]];
-  persist(); renderItems(); preview() };
+  const row = b.closest(".it"), id = row.dataset.id, i = basket.ids.indexOf(id), act = b.dataset.a;
+  if (act === "del") {
+    row.classList.add("removing");
+    setTimeout(() => { remove(id); persist(); renderItems(); preview(); }, matchMedia("(prefers-reduced-motion:reduce)").matches ? 0 : 220);
+    return;
+  }
+  if (act === "up" && i > 0) [basket.ids[i-1], basket.ids[i]] = [basket.ids[i], basket.ids[i-1]];
+  else if (act === "down" && i < basket.ids.length-1) [basket.ids[i+1], basket.ids[i]] = [basket.ids[i], basket.ids[i+1]];
+  else return;
+  persist(); renderItems();
+  const moved = $(`#items .it[data-id="${CSS.escape(id)}"]`);
+  moved?.classList.add("flash");
+  preview();
+};
 $("#items").onchange = e => { if (e.target.type !== "number") return;
   basket.score[e.target.closest(".it").dataset.id] = e.target.value === "" ? null : +e.target.value;
   persist(); renderItems(); preview() };
@@ -1145,52 +1209,68 @@ $("#c-clear").onclick = () => {            // 點兩次才清空，避免誤觸
 
 let pvTimer;
 function preview(){ clearTimeout(pvTimer); pvTimer = setTimeout(doPreview, 400) }
+function setPvLoad(on){ $("#pv-wrap")?.classList.toggle("loading", on); if ($("#pv-load")) $("#pv-load").hidden = !on; }
 async function doPreview(){
-  if (!basket.ids.length) { $("#pv").srcdoc = '<p style="font-family:sans-serif;color:#888;text-align:center;margin-top:30vh">尚未選題</p>'; return }
-  $("#pv-note").textContent = "排版中…";
+  if (!basket.ids.length) { setPvLoad(false); $("#pv").srcdoc = '<p style="font-family:sans-serif;color:#888;text-align:center;margin-top:30vh">尚未選題</p>'; return }
+  $("#pv-note").textContent = "排版中…"; setPvLoad(true);
   try {
     const html = await (await api("/api/render", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(payload())})).text();
     $("#pv").srcdoc = html; $("#pv-note").textContent = "分頁中…";
-    $("#pv").onload = async () => { const w = $("#pv").contentWindow; try { const n = await w.__paged; $("#pv-note").textContent = `共 ${n} 頁（預覽與列印相同）` } catch { $("#pv-note").textContent = "" } };
-  } catch (e) { $("#pv-note").textContent = "預覽失敗：" + e.message }
+    $("#pv").onload = async () => {
+      const w = $("#pv").contentWindow;
+      try { const n = await w.__paged; $("#pv-note").textContent = `共 ${n} 頁（預覽與列印相同）` }
+      catch { $("#pv-note").textContent = "" }
+      finally { setPvLoad(false); }
+    };
+  } catch (e) { setPvLoad(false); $("#pv-note").textContent = "預覽失敗：" + e.message }
 }
-$("#pv-refresh").onclick = doPreview;
+$("#pv-refresh").onclick = () => withBusy($("#pv-refresh"), "整理中…", doPreview);
 // 用瀏覽器列印：對話框的「目的地」選「另存為 PDF」即可存檔
-$("#dl-pdf").onclick = async () => {
+$("#dl-pdf").onclick = () => withBusy($("#dl-pdf"), "準備列印…", async () => {
   if (!basket.ids.length) return toast("尚未選題");
   clearTimeout(pvTimer); await doPreview();
   const w = $("#pv").contentWindow;
   await new Promise(r => { const t = () => w.__paged ? r() : setTimeout(t, 50); t() });
   await w.__paged;                     // 分頁完成：預覽即列印內容
   w.focus(); w.print();
-};
-$("#save").onclick = async () => {
+});
+$("#save").onclick = () => withBusy($("#save"), "儲存中…", async () => {
   if (!basket.ids.length) return toast("尚未選題");
   const p = payload();
   await api("/api/papers", {method:"POST", headers:{"Content-Type":"application/json"},
     body:JSON.stringify({title:p.title, subject:F.subject, settings:{...p.settings, mode:p.mode}, items:p.items})});
   toast("已存到「我的試卷」");
-};
+});
 
 // ── 我的試卷 ──
 async function loadPapers(){
-  const list = await (await api("/api/papers")).json();
-  $("#papers").innerHTML = list.length ? "<tr><th>標題</th><th>科目</th><th>題數</th><th>總分</th><th>更新時間</th><th></th></tr>" + list.map(p =>
-    `<tr data-id="${esc(p.id)}"><td>${esc(p.title)}</td><td>${esc(p.subject || "")}</td><td>${p.count}</td><td>${p.total_score}</td>
-     <td class="muted">${new Date(p.updated_at).toLocaleString()}</td>
-     <td style="white-space:nowrap"><button class="btn" data-a="open">載入編輯</button> <button class="btn link" data-a="del" style="color:var(--bad)">刪除</button></td></tr>`).join("")
-    : '<tr><td class="empty"><b>還沒有存過試卷</b>在「組卷匯出」按「存成我的試卷」</td></tr>';
+  $("#papers").innerHTML = '<tr><th>標題</th><th>科目</th><th>題數</th><th>總分</th><th>更新時間</th><th></th></tr>'
+    + '<tr class="paper-skel"><td colspan="6"><i></i></td></tr>'.repeat(4);
+  try {
+    const list = await (await api("/api/papers")).json();
+    $("#papers").innerHTML = list.length ? "<tr><th>標題</th><th>科目</th><th>題數</th><th>總分</th><th>更新時間</th><th></th></tr>" + list.map((p, idx) =>
+      `<tr class="p-row" style="--pi:${Math.min(idx, 12)}" data-id="${esc(p.id)}"><td>${esc(p.title)}</td><td>${esc(p.subject || "")}</td><td>${p.count}</td><td>${p.total_score}</td>
+       <td class="muted">${new Date(p.updated_at).toLocaleString()}</td>
+       <td style="white-space:nowrap"><button class="btn" data-a="open">載入編輯</button> <button class="btn link" data-a="del" style="color:var(--bad)">刪除</button></td></tr>`).join("")
+      : '<tr><td class="empty"><b>還沒有存過試卷</b>在「組卷匯出」按「存成我的試卷」</td></tr>';
+  } catch (e) {
+    $("#papers").innerHTML = `<tr><td class="empty"><b>載入失敗</b>${esc(e.message)}</td></tr>`;
+  }
 }
 $("#papers").onclick = async e => { const b = e.target.closest("button"); if (!b) return;
-  const id = b.closest("tr").dataset.id;
+  const row = b.closest("tr"), id = row.dataset.id;
   if (b.dataset.a === "del") {
-    if (b.dataset.armed !== "1") { b.dataset.armed = "1"; b.textContent = "確定刪除？"; setTimeout(() => { b.dataset.armed = ""; b.textContent = "刪除" }, 3000); return }
-    await api("/api/papers/" + id, {method:"DELETE"}); loadPapers(); return }
-  const p = await (await api("/api/papers/" + id)).json();
-  basket.ids = []; basket.score = {}; basket.info = {};
-  for (const it of p.items) { add(it.question); basket.score[it.question.id] = it.score }
-  persist(); $("#s-title").value = p.title; const st = p.settings || {};
-  $("#s-subtitle").value = st.subtitle || ""; $("#s-uniform").checked = st.uniform_option_images !== false; show("compose");
+    if (b.dataset.armed !== "1") { b.dataset.armed = "1"; b.textContent = "確定刪除？"; setTimeout(() => { if (b.isConnected) { b.dataset.armed = ""; b.textContent = "刪除" } }, 3000); return }
+    await withBusy(b, "刪除中…", async () => { await api("/api/papers/" + id, {method:"DELETE"}); await loadPapers(); toast("已刪除試卷"); });
+    return;
+  }
+  await withBusy(b, "載入中…", async () => {
+    const p = await (await api("/api/papers/" + id)).json();
+    basket.ids = []; basket.score = {}; basket.info = {};
+    for (const it of p.items) { add(it.question); basket.score[it.question.id] = it.score }
+    persist(); $("#s-title").value = p.title; const st = p.settings || {};
+    $("#s-subtitle").value = st.subtitle || ""; $("#s-uniform").checked = st.uniform_option_images !== false; show("compose");
+  });
 };
 
 init().catch(e => { $("#list").innerHTML = `<div class="empty"><b>連不上伺服器</b>${esc(e.message)}</div>` });

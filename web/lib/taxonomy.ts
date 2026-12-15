@@ -34,9 +34,11 @@ function juniorPatterns(sub: string, pub: string, grade: number, semester: numbe
   const k = `${sub}_${pub}_${grade}-${semester}_${code}`;
   return (PATTERNS[k]?.types ?? []).map((t) => ({ key: `${k}:${t.code}`, ...t }));
 }
-export function patternName(key: string): string | null {
+// subject／sub 供 U 的呼叫端使用：鍵查不到時，以「子科目_」前綴再查一次（相容舊版不含子科目的鍵）
+export function patternName(key: string, subject?: string, sub?: string | null): string | null {
   const [k, code] = key.split(":");
-  return PATTERNS[k]?.types.find((t) => t.code === code)?.name ?? null;
+  const hit = (kk: string) => PATTERNS[kk]?.types.find((t) => t.code === code)?.name ?? null;
+  return hit(k) ?? (sub || subject ? hit(`${sub || subject}_${k}`) : null);
 }
 
 type Raw = Record<string, unknown>;
