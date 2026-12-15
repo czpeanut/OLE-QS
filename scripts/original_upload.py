@@ -13,7 +13,7 @@
 """
 from __future__ import annotations
 
-import argparse, collections, csv, json, os, re, sqlite3, sys
+import argparse, collections, csv, hashlib, json, os, re, sqlite3, sys
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
@@ -49,7 +49,7 @@ def build(src: Path, suffix: str = "", status: str = "", flag: str = "") -> int:
     with get_session() as s:
         for (subj, book, grade, sem), qs in sorted(by.items()):
             qs.sort(key=lambda r: r["id"])
-            slug = re.sub(r"[^0-9A-Za-z]", "", book) or str(abs(hash(book)) % 10**6)
+            slug = re.sub(r"[^0-9A-Za-z]", "", book) or str(int(hashlib.sha1(book.encode("utf-8")).hexdigest(), 16) % 10**6)  # 穩定雜湊：重跑卷號不變
             for n, i in enumerate(range(0, len(qs), PER_DOC), 1):
                 chunk = qs[i:i + PER_DOC]
                 order = [t for t in SEC if any(r["type"] == t for r in chunk)]

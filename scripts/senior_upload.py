@@ -136,6 +136,12 @@ def upload(only: str | None = None) -> int:
     if only == "fixed":        # 只傳有修正題的卷（來源標記或內容有變）；其他卷不動
         docs = [r[0] for r in con.execute("select distinct q.document_id from question q join question_source s "
                                           "on s.question_id = q.id where s.relation = 'fixed'")]
+    if os.environ.get("OLEQS_DOC_SLICE"):          # 分批上傳：a:b（依卷號排序後取第 a 到 b 卷）
+        a, b = (int(x) for x in os.environ["OLEQS_DOC_SLICE"].split(":"))
+        docs = sorted(docs)[a:b]
+        if not docs:
+            print("這批沒有卷", flush=True)
+            return 0
     q_docs = ",".join("'" + d.replace("'", "''") + "'" for d in docs)
     print(f"這次傳 {len(docs)} 卷", flush=True)
     if any(int(r["grade"]) < 10 for r in con.execute("select grade from document")):
@@ -174,14 +180,15 @@ def upload(only: str | None = None) -> int:
                     raise
                 time.sleep(2 ** attempt)
         ids = [x["id"] for x in r.json()]
+        # 題目本身不刪（刪題要檢查整表 parent_id，一題約 1.6 秒）：之後以 merge-duplicates 覆寫；
+        # 只清子表，免得選項、標籤重複
         for i in range(0, len(ids), 25):
             chunk = "in.(" + ",".join(f'"{x}"' for x in ids[i:i + 25]) + ")"
-            for t in ("option", "tag", "question_source", "question_search", "asset", "paper_item"):
+            for t in ("option", "tag", "question_source", "question_search", "asset"):
                 call("DELETE", t, {"question_id": chunk})
-            call("DELETE", "question", {"id": chunk})
         for t in ("asset", "section"):
             call("DELETE", t, {"document_id": f"eq.{doc_id}"})
-    with ThreadPoolExecutor(3) as pool:
+    with ThreadPoolExecutor(8) as pool:
         list(pool.map(wipe, docs))
     print(f"已清除 {len(docs)} 卷的舊資料", flush=True)
 
@@ -213,7 +220,7 @@ def upload(only: str | None = None) -> int:
         for r in rows(sql, drop, jc, bc):
             batch.append(r)
             n += 1
-            if len(batch) >= 500:
+            if len(batch) >= (100 if table == "question_search" else 500):   # 搜尋索引寫入較重，批次小一點免逾時
                 call("POST", table, body=batch, prefer=prefer)
                 batch = []
         if batch:
