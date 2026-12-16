@@ -71,7 +71,10 @@ def tags(axis, mp, extra=None):
     ii = sorted(i for i in mp if i in cur)
     for k in range(0, len(ii), 60):
         c = ii[k:k + 60]
-        req("DELETE", "/rest/v1/tag", params={"axis": f"eq.{axis}", "question_id": "in.(" + ",".join(c) + ")"})
+        q = {"axis": f"eq.{axis}", "question_id": "in.(" + ",".join(c) + ")"}
+        if axis == "flag":  # flag 軸還有其他旗標（待審題、附圖待重裁），只換自己這一種
+            q["value"] = f"eq.{mp[c[0]]}"
+        req("DELETE", "/rest/v1/tag", params=q)
         req("POST", "/rest/v1/tag", [{"question_id": i, "axis": axis, "value": mp[i], "is_primary": axis == "pattern", "labeled_by": "agent"} for i in c])
     print(axis, "tag", len(ii))
 tags("pattern", plan["pattern"]); tags("dimension", plan["dimension"])

@@ -23,9 +23,10 @@ for cf in sorted(glob.glob(str(R / "data/curriculum/junior_patterns/*/*.json")))
     c = json.loads(open(cf, encoding="utf-8").read())
     uid = Path(cf).stem
     key = c["unit"]["key"]
+    old = {t["code"]: t.get("n", 0) for t in pats.get(key, {}).get("types", [])}  # 沒傳該科交回資料夾時保留舊題數
     types = c.get("types") or next(iter(v for k, v in c.items() if isinstance(v, dict) and "types" in v), {}).get("types", [])
     pats[key] = {"title": c["unit"].get("單元名稱", ""), "types": [{"code": t["code"], "name": t["name"], "desc": t.get("desc", ""),
-                                                              "n": n[(uid, t["code"])] or t.get("n", 0)} for t in types]}
+                                                              "n": n[(uid, t["code"])] or t.get("n") or old.get(t["code"], 0)} for t in types]}
     added += 1
 f.write_text(json.dumps(pats, ensure_ascii=False), encoding="utf-8")
 print(f"國中非數學科題型目錄 {added} 單元 → patterns.json（共 {len(pats)} 鍵）")
