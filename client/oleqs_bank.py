@@ -49,6 +49,8 @@ class Bank:
         self._by_id: dict[str, dict] = {}
         self._groups: dict[str, list[dict]] = {}
         self._papers: dict[str, dict] | None = None
+        blk = HERE.parent / "web" / "lib" / "data" / "copyright_blocked.json"
+        self._blocked: set[str] = set(json.loads(blk.read_text(encoding="utf-8"))) if blk.is_file() else set()
 
     # ── 載入 ──
     @property
@@ -110,7 +112,7 @@ class Bank:
         needle = text.lower() if text else None
         out = []
         for q in self.questions:
-            if not include_rejected and q["status"] in ("rejected", "held"):      # held：高中暫緩上站的題
+            if not include_rejected and (q["status"] in ("rejected", "held") or q["id"] in self._blocked):      # held：高中暫緩上站的題；_blocked：版權疑慮停用
                 continue
             if subject and q["subject"] != subject:
                 continue

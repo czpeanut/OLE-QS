@@ -2,6 +2,9 @@
 import { db } from "./supabase";
 import { bookName, MERGED, patternName } from "./taxonomy";
 import { cleanStem, render as md } from "./mathfmt";
+import blockedIds from "./data/copyright_blocked.json";
+
+export const COPYRIGHT_BLOCKED = new Set<string>(blockedIds as string[]);
 
 // Supabase 還沒加 sort_key 欄位時（deploy/supabase/sort_key.sql），退回原卷順序
 let sortReady = true;
@@ -90,7 +93,9 @@ export async function search(f: Filters): Promise<{ total: number; items: Q[] }>
   const r = await query(f);
   if (noSortKey(r.error) && sortReady) { sortReady = false; return search(f) }
   if (r.error) throw new Error(r.error.message);
-  return { total: r.count ?? 0, items: await shape((r.data ?? []) as Row[]) };
+  const raw = ((r.data ?? []) as Row[]).filter((row) => !COPYRIGHT_BLOCKED.has(row.id));
+  const dropped = ((r.data ?? []) as Row[]).length - raw.length;
+  return { total: Math.max(0, (r.count ?? 0) - dropped), items: await shape(raw) };
 }
 
 async function query(f: Filters) {
@@ -129,12 +134,13 @@ export function filtered(f: Omit<Filters, "limit" | "offset">, base: string, cou
 }
 
 export async function byIds(ids: string[]): Promise<Map<string, Q>> {
+  const safeIds = ids.filter((id) => !COPYRIGHT_BLOCKED.has(id));
   const out = new Map<string, Q>();
-  for (let i = 0; i < ids.length; i += 100) {
-    let { data, error } = await db().from("question").select(cols()).in("id", ids.slice(i, i + 100));
+  for (let i = 0; i < safeIds.length; i += 100) {
+    let { data, error } = await db().from("question").select(cols()).in("id", safeIds.slice(i, i + 100));
     if (noSortKey(error) && sortReady) {
       sortReady = false;
-      ({ data, error } = await db().from("question").select(cols()).in("id", ids.slice(i, i + 100)));
+      ({ data, error } = await db().from("question").select(cols()).in("id", safeIds.slice(i, i + 100)));
     }
     if (error) throw new Error(error.message);
     for (const q of await shape((data ?? []) as Row[])) out.set(q.id, q);

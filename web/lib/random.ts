@@ -2,7 +2,7 @@
 // - 題組整組一起抽（parent_id 指向題組第一題，由 scripts/build_sort_keys.py 寫入）
 // - 可平均分配到各題型（數學）或各單元，也可指定易／中／難的比例
 // - 抽出的題目依選題頁的順序排列（sort_key）
-import { byIds, filtered, type Filters, type Q } from "./questions";
+import { byIds, COPYRIGHT_BLOCKED, filtered, type Filters, type Q } from "./questions";
 
 type F = Omit<Filters, "limit" | "offset">;
 export type Spread = "pattern" | "unit" | "none";
@@ -41,7 +41,7 @@ async function candidates(f: F): Promise<Row[]> {
       out.push(...(p.data ?? []));
     }
   }
-  return out;
+  return out.filter((r) => !COPYRIGHT_BLOCKED.has(r.id));
 }
 
 // 依分配方式輪流從各組抽：每輪每組抽一個（題組算一個），直到湊滿 n 題
