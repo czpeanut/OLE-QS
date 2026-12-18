@@ -3,8 +3,12 @@ import { db } from "./supabase";
 import { bookName, MERGED, patternName } from "./taxonomy";
 import { cleanStem, render as md } from "./mathfmt";
 import blockedIds from "./data/copyright_blocked.json";
+import figureBlockedIds from "./data/figure_blocked.json";
 
-export const COPYRIGHT_BLOCKED = new Set<string>(blockedIds as string[]);
+export const COPYRIGHT_BLOCKED = new Set<string>([
+  ...(blockedIds as string[]),
+  ...(figureBlockedIds as string[]),
+]);
 
 // Supabase 還沒加 sort_key 欄位時（deploy/supabase/sort_key.sql），退回原卷順序
 let sortReady = true;

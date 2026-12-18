@@ -49,8 +49,11 @@ class Bank:
         self._by_id: dict[str, dict] = {}
         self._groups: dict[str, list[dict]] = {}
         self._papers: dict[str, dict] | None = None
-        blk = HERE.parent / "web" / "lib" / "data" / "copyright_blocked.json"
-        self._blocked: set[str] = set(json.loads(blk.read_text(encoding="utf-8"))) if blk.is_file() else set()
+        self._blocked: set[str] = set()
+        for blk_name in ("copyright_blocked.json", "figure_blocked.json"):
+            blk = HERE.parent / "web" / "lib" / "data" / blk_name
+            if blk.is_file():
+                self._blocked.update(json.loads(blk.read_text(encoding="utf-8")))
 
     # ── 載入 ──
     @property
