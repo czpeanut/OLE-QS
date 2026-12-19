@@ -8,6 +8,7 @@
 
 ```json
 [
+{"t":"2026-12-19T14:44:00+08:00","a":"U","c":"-","i":[["D","web/public/review-figures.html","於原審題台新增靜態附圖審圖台(207組原圖/重繪對照、放大檢視、問題標籤、localStorage自動儲存、一鍵複製回報)，未動web/lib與client"],["D","web/public/figure-review/","匯出items.json(118KB)與414張WebP縮圖(4.42MB)"],["D","web/public/review-home.html","新增附圖審圖台入口卡片"]]},
 {"t":"2026-12-19T15:35:00+08:00","a":"U","c":"-","i":[["D","handoff/FIGURE_REPAIR_STRICT/fixed","內部完成207張幾何/圖表/等高線SVG向量重繪與純白精修(todo=0)"],["D","docs/handoff_zips/handoff_AI_IMAGE_GEN.zip","打包145張國文/英語/生物/歷史AI產圖工作包並上傳Drive"],["D","web/lib/data/figure_blocked.json","複審原keep與待修圖加封存不可修復掃描照，累計停用162題"],["X","docs/agent/VECTOR_REDRAW_QUEUE.json","請主工M於Supabase將figure_blocked.json內162題標為rejected"]]},
 {"t":"2026-12-19T15:08:00+08:00","a":"U","c":"-","i":[["D","web/lib/data/figure_blocked.json","拉高標準加封存15張翻拍/模糊/掃描文字圖，累計停用108題"],["D","handoff/FIGURE_REPAIR_STRICT","嚴格精修94張(純白底/去單側邊線/去圖號標籤)並更新檢視網頁"],["X","docs/agent/FIGURE_AUDIT_FULL.json","請主工M於Supabase將figure_blocked.json內108題標為rejected"]]},
 {"t":"2026-12-17T16:20:00+08:00","a":"U","c":"-","i":[["D","handoff/J1_ret/J1_ret.json","收件並解壓 J1_ret_all.zip(Drive:1AuMvJ3Bu4uwbeJ1Sxfjd22iXOTTF81Sc)共21423題"],["D","-","格式/答案/難度/解說/版權關鍵字抽檢全數通過(0重複、0缺答、0版權命中)"],["T","scripts/original_upload.py","請主工M轉入原創卷格式並上傳Supabase(本VM無.env.local)"]]},

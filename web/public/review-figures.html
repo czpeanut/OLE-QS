@@ -1,0 +1,379 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>附圖審圖台</title>
+<style>
+:root{--bg:#f4f5f7;--panel:#fff;--sub-bg:#f8f9fb;--line:#e1e4e9;--ink:#1b1f24;--muted:#687280;--accent:#2563c9;--warn:#b45309;--bad:#b42318;--ok:#1a7f4b;--warn-bg:#fef3c7;--bad-bg:#fee4e2;--ok-bg:#d1fadf}
+@media (prefers-color-scheme:dark){:root{--bg:#13161a;--panel:#1b1f25;--sub-bg:#21262d;--line:#2b3139;--ink:#e5e8ec;--muted:#99a2ae;--accent:#6aa2f2;--warn:#f0b35a;--bad:#f28b82;--ok:#6fd3a0;--warn-bg:#3b2f13;--bad-bg:#3c1d1a;--ok-bg:#143326}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.55 "Noto Sans TC","Noto Sans CJK TC",system-ui,sans-serif}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+button,select,input,textarea{font:inherit;color:var(--ink)}
+header{position:sticky;top:0;z-index:20;background:var(--panel);border-bottom:1px solid var(--line);padding:10px 16px}
+.hdr-in{max-width:1160px;margin:0 auto;display:flex;flex-direction:column;gap:8px}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.row-between{justify-content:space-between}
+h1{font-size:18px;margin:0}
+.muted{color:var(--muted);font-size:12px}
+.btn{border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:5px 11px;font-size:13px;cursor:pointer}
+.btn:hover{border-color:var(--accent)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn-primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+.btn-ok.on{background:var(--ok);border-color:var(--ok);color:#fff;font-weight:600}
+.btn-bad.on{background:var(--bad);border-color:var(--bad);color:#fff;font-weight:600}
+.btn-warn.on{background:var(--warn);border-color:var(--warn);color:#fff;font-weight:600}
+.bar{flex:1;min-width:110px;height:8px;background:var(--line);border-radius:99px;overflow:hidden;display:flex}
+.bar>i{display:block;height:100%}
+.tabs{display:flex;gap:6px;overflow-x:auto;white-space:nowrap}
+.tabs button{border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:4px 10px;font-size:13px;cursor:pointer}
+.tabs button.on{border-color:var(--accent);color:var(--accent);font-weight:700}
+select,input[type=search]{border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:4px 9px;font-size:13px}
+input[type=search]{flex:1;min-width:150px}
+main{max-width:1160px;margin:0 auto;padding:16px}
+.hint{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:12px;color:var(--muted);margin-bottom:12px}
+kbd{border:1px solid var(--line);border-radius:4px;padding:0 5px;font-size:11px;background:var(--sub-bg)}
+.card{background:var(--panel);border:2px solid var(--line);border-radius:12px;margin-bottom:14px;overflow:hidden}
+.card.st-pass{border-color:var(--ok)}
+.card.st-issue{border-color:var(--bad)}
+.card.st-archive{border-color:var(--warn)}
+.card-hd{background:var(--sub-bg);border-bottom:1px solid var(--line);padding:8px 12px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+.meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-width:0}
+.badge{font-size:12px;padding:1px 7px;border-radius:6px;border:1px solid var(--line);background:var(--panel)}
+.badge-svg{background:var(--accent);border-color:var(--accent);color:#fff}
+.fn{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;color:var(--muted);word-break:break-all}
+.imgs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:12px}
+@media (max-width:680px){.imgs{grid-template-columns:1fr}}
+.img-box{border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.img-lbl{font-size:12px;color:var(--muted);background:var(--sub-bg);border-bottom:1px solid var(--line);padding:4px 8px;display:flex;justify-content:space-between}
+.img-well{background:#fff;min-height:150px;display:flex;align-items:center;justify-content:center;padding:8px;cursor:zoom-in}
+.img-well img{max-width:100%;max-height:240px;object-fit:contain}
+.focus .img-well img{max-height:420px}
+.stem{margin:0 12px 10px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--sub-bg);font-size:13px;white-space:pre-wrap}
+.opts{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:4px;font-size:12px;color:var(--muted)}
+.ans{display:inline-block;margin-left:8px;padding:0 6px;border-radius:5px;background:var(--panel);border:1px solid var(--line);font-family:ui-monospace,monospace;font-size:12px}
+.ctrl{padding:0 12px 12px;display:flex;flex-direction:column;gap:8px}
+.chips{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.chip{border:1px solid var(--line);background:var(--panel);border-radius:99px;padding:2px 9px;font-size:12px;cursor:pointer}
+.chip.on{background:var(--bad);border-color:var(--bad);color:#fff}
+textarea{width:100%;border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:6px 9px;font-size:13px;resize:vertical}
+.pager{display:flex;align-items:center;justify-content:space-between;padding:8px 0 32px;font-size:13px}
+.modal{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.72);display:none;align-items:center;justify-content:center;padding:16px}
+.modal.open{display:flex}
+.modal-box{background:var(--panel);border:1px solid var(--line);border-radius:12px;width:100%;max-width:780px;max-height:86vh;display:flex;flex-direction:column;overflow:hidden}
+.modal-hd{padding:10px 14px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:8px}
+.modal-bd{padding:12px 14px;overflow:auto;flex:1}
+.modal-ft{padding:10px 14px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+.lb-well{background:#fff;padding:14px;display:flex;align-items:center;justify-content:center;overflow:auto;max-height:76vh}
+.lb-well img{max-width:100%;max-height:72vh;object-fit:contain}
+.mono-ta{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;line-height:1.5}
+.empty{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:36px;text-align:center;color:var(--muted)}
+</style></head>
+<body>
+<header><div class="hdr-in">
+  <div class="row row-between">
+    <div class="row">
+      <a href="/review-home.html" class="btn">← 回審題台</a>
+      <h1>附圖審圖台</h1>
+      <span id="save-ind" class="muted">載入中…</span>
+    </div>
+    <div class="row">
+      <button id="btn-export" class="btn btn-primary">複製問題回報 (<span id="cnt-rep">0</span>)</button>
+      <button id="btn-dl" class="btn">下載 JSON</button>
+      <label class="btn">匯入 JSON<input id="in-import" type="file" accept=".json,application/json" hidden></label>
+      <button id="btn-reset" class="btn muted">重置</button>
+    </div>
+  </div>
+  <div class="row" style="font-size:12px">
+    <span>總數 <b id="s-tot">0</b></span>
+    <span>已審 <b id="s-rev">0</b></span>
+    <span style="color:var(--ok)">通過 <b id="s-ok">0</b></span>
+    <span style="color:var(--bad)">有問題 <b id="s-bad">0</b></span>
+    <span style="color:var(--warn)">封存 <b id="s-arc">0</b></span>
+    <span class="muted">未審 <b id="s-todo">0</b></span>
+    <div class="bar"><i id="b-ok" style="background:var(--ok)"></i><i id="b-bad" style="background:var(--bad)"></i><i id="b-arc" style="background:var(--warn)"></i></div>
+  </div>
+  <div class="row">
+    <div class="tabs" id="st-tabs">
+      <button data-st="all" class="on">全部</button>
+      <button data-st="todo">未審</button>
+      <button data-st="issue">有問題</button>
+      <button data-st="archive">封存</button>
+      <button data-st="pass">通過</button>
+    </div>
+    <select id="f-sub"><option value="all">全部科目</option><option>數學</option><option>自然</option><option>社會</option></select>
+    <select id="f-kind"><option value="all">全部類型</option><option value="svg">SVG 向量重繪</option><option value="clean">純白精修</option></select>
+    <input id="f-q" type="search" placeholder="搜尋檔名 / 題號 / 題幹 / 備註…">
+    <button id="m-grid" class="btn">清單</button>
+    <button id="m-focus" class="btn">單張專注</button>
+  </div>
+</div></header>
+
+<main>
+  <div id="hint" class="hint" hidden>
+    快捷鍵：<kbd>←</kbd> / <kbd>→</kbd> 上／下一張 · <kbd>1</kbd> 通過 · <kbd>2</kbd> 有問題 · <kbd>3</kbd> 封存 · 點擊圖片可放大檢視
+  </div>
+  <div id="list"><div class="empty">正在載入附圖清單…</div></div>
+  <div class="pager" id="pager" hidden>
+    <button id="prev" class="btn">← 上一頁</button>
+    <span id="pinfo" class="muted"></span>
+    <button id="next" class="btn">下一頁 →</button>
+  </div>
+</main>
+
+<div class="modal" id="lb"><div class="modal-box" style="max-width:980px">
+  <div class="modal-hd"><span id="lb-t" class="fn"></span><button class="btn" id="lb-x">關閉 (Esc)</button></div>
+  <div class="lb-well"><img id="lb-i" src="" alt=""></div>
+</div></div>
+
+<div class="modal" id="exp"><div class="modal-box">
+  <div class="modal-hd">
+    <div><b>問題回報清單</b><div class="muted">複製後直接貼回給 AGENT 即可依清單逐張重繪或封存</div></div>
+    <button class="btn" id="exp-x">關閉</button>
+  </div>
+  <div class="modal-bd"><textarea id="exp-ta" class="mono-ta" rows="16" readonly></textarea></div>
+  <div class="modal-ft">
+    <span id="exp-msg" class="muted"></span>
+    <div class="row"><button class="btn" id="exp-dl">下載 JSON</button><button class="btn btn-primary" id="exp-cp">一鍵複製回報內容</button></div>
+  </div>
+</div></div>
+
+<script>
+const KEY = "oleqs_figure_review_v1";
+const TAGS = ["與原題不符/畫錯","文字模糊/重疊/缺字","歪斜/變形","殘留圖號/題號","殘留灰底/邊線","建議改 AI 產圖","解析度不足"];
+const PER = 12;
+let ITEMS = [];
+let state = {};
+try { state = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch (_) { state = {}; }
+let fSt = "all", fSub = "all", fKind = "all", fQ = "", mode = "grid", page = 0, fi = 0;
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const rec = fn => (state[fn] || (state[fn] = {status:"todo", tags:[], note:""}));
+
+function save(){
+  try {
+    localStorage.setItem(KEY, JSON.stringify(state));
+    const d = new Date();
+    $("#save-ind").textContent = `已儲存 ${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}:${String(d.getSeconds()).padStart(2,"0")}`;
+  } catch (_) { $("#save-ind").textContent = "儲存失敗"; }
+  stats();
+}
+function stats(){
+  let ok=0, bad=0, arc=0;
+  for (const it of ITEMS){
+    const s = (state[it.f] && state[it.f].status) || "todo";
+    if (s==="pass") ok++; else if (s==="issue") bad++; else if (s==="archive") arc++;
+  }
+  const tot = ITEMS.length, rev = ok+bad+arc;
+  $("#s-tot").textContent = tot; $("#s-rev").textContent = rev;
+  $("#s-ok").textContent = ok; $("#s-bad").textContent = bad;
+  $("#s-arc").textContent = arc; $("#s-todo").textContent = tot-rev;
+  $("#cnt-rep").textContent = bad+arc;
+  $("#b-ok").style.width = `${ok/Math.max(1,tot)*100}%`;
+  $("#b-bad").style.width = `${bad/Math.max(1,tot)*100}%`;
+  $("#b-arc").style.width = `${arc/Math.max(1,tot)*100}%`;
+}
+function filtered(){
+  const q = fQ.trim().toLowerCase();
+  return ITEMS.filter(it => {
+    const r = rec(it.f);
+    if (fSt !== "all" && r.status !== fSt) return false;
+    if (fSub !== "all" && it.subj !== fSub) return false;
+    if (fKind !== "all" && it.kind !== fKind) return false;
+    if (q && !`${it.f} ${it.q} ${it.subj} ${it.sub} ${it.stem} ${r.note}`.toLowerCase().includes(q)) return false;
+    return true;
+  });
+}
+function cardHtml(it, focus){
+  const r = rec(it.f);
+  const stCls = r.status==="pass"?"st-pass":r.status==="issue"?"st-issue":r.status==="archive"?"st-archive":"";
+  const kLbl = it.kind==="svg"?"SVG 向量重繪":"純白精修";
+  const ans = Array.isArray(it.ans) ? it.ans.join("、") : (it.ans || "");
+  return `<article class="card ${stCls} ${focus?"focus":""}" data-fn="${esc(it.f)}">
+    <div class="card-hd">
+      <div class="meta">
+        <b>#${String(it.n).padStart(3,"0")}</b>
+        <span class="badge">${esc(it.subj)}${it.sub && it.sub!==it.subj ? " · "+esc(it.sub) : ""}</span>
+        <span class="badge ${it.kind==="svg"?"badge-svg":""}">${kLbl}</span>
+        <span class="fn">${esc(it.f)}</span>
+      </div>
+      <div class="row">
+        <button class="btn btn-ok ${r.status==="pass"?"on":""}" data-act="st" data-st="pass" data-fn="${esc(it.f)}">✓ 通過</button>
+        <button class="btn btn-bad ${r.status==="issue"?"on":""}" data-act="st" data-st="issue" data-fn="${esc(it.f)}">✕ 有問題</button>
+        <button class="btn btn-warn ${r.status==="archive"?"on":""}" data-act="st" data-st="archive" data-fn="${esc(it.f)}">封存</button>
+      </div>
+    </div>
+    <div class="imgs">
+      <div class="img-box">
+        <div class="img-lbl"><span>原圖（點擊放大）</span><span class="fn">${esc(it.q)}</span></div>
+        <div class="img-well" data-zoom="b" data-fn="${esc(it.f)}">${it.b ? `<img loading="lazy" src="${it.b}" alt="原圖">` : `<span class="muted">（無原圖）</span>`}</div>
+      </div>
+      <div class="img-box">
+        <div class="img-lbl"><b style="color:var(--ink)">${kLbl}後（點擊放大）</b></div>
+        <div class="img-well" data-zoom="a" data-fn="${esc(it.f)}">${it.a ? `<img loading="lazy" src="${it.a}" alt="重繪後">` : `<span class="muted">（無圖）</span>`}</div>
+      </div>
+    </div>
+    ${it.stem ? `<div class="stem">${esc(it.stem)}${ans ? `<span class="ans">答案：${esc(ans)}</span>`:""}${it.opts&&it.opts.length?`<div class="opts">${it.opts.map(o=>`<span>${esc(o)}</span>`).join("")}</div>`:""}</div>`:""}
+    <div class="ctrl">
+      <div class="chips"><span class="muted">問題標籤：</span>${TAGS.map(t=>`<button type="button" class="chip ${r.tags.includes(t)?"on":""}" data-act="tag" data-tag="${esc(t)}" data-fn="${esc(it.f)}">${esc(t)}</button>`).join("")}</div>
+      <textarea rows="2" data-act="note" data-fn="${esc(it.f)}" placeholder="補充說明（例如：角 B 標錯位置、右邊線段沒接上、文字被裁切、建議改 AI 產圖…）">${esc(r.note)}</textarea>
+    </div>
+  </article>`;
+}
+function render(){
+  document.querySelectorAll("#st-tabs button").forEach(b=>b.classList.toggle("on", b.dataset.st===fSt));
+  $("#m-grid").classList.toggle("btn-primary", mode==="grid");
+  $("#m-focus").classList.toggle("btn-primary", mode==="focus");
+  const f = filtered();
+  if (!f.length){
+    $("#hint").hidden = true; $("#pager").hidden = true;
+    $("#list").innerHTML = `<div class="empty">目前篩選條件下沒有符合的附圖。</div>`;
+    return;
+  }
+  $("#pager").hidden = false;
+  if (mode === "focus"){
+    $("#hint").hidden = false;
+    fi = Math.min(Math.max(fi, 0), f.length - 1);
+    $("#list").innerHTML = cardHtml(f[fi], true);
+    $("#prev").textContent = "← 上一張"; $("#next").textContent = "下一張 →";
+    $("#prev").disabled = fi === 0; $("#next").disabled = fi >= f.length - 1;
+    $("#pinfo").textContent = `第 ${fi+1} / ${f.length} 張`;
+  } else {
+    $("#hint").hidden = true;
+    const pages = Math.ceil(f.length / PER);
+    page = Math.min(Math.max(page, 0), pages - 1);
+    $("#list").innerHTML = f.slice(page*PER, (page+1)*PER).map(x=>cardHtml(x, false)).join("");
+    $("#prev").textContent = "← 上一頁"; $("#next").textContent = "下一頁 →";
+    $("#prev").disabled = page === 0; $("#next").disabled = page >= pages - 1;
+    $("#pinfo").textContent = `第 ${page+1} / ${pages} 頁（共 ${f.length} 張）`;
+  }
+}
+function reportData(){
+  const issues=[], archives=[]; let pass=0;
+  for (const it of ITEMS){
+    const r = state[it.f]; if (!r) continue;
+    if (r.status==="pass") pass++;
+    else if (r.status==="issue") issues.push({n:it.n, f:it.f, q:it.q, subj:it.subj, kind:it.kind, tags:r.tags, note:r.note});
+    else if (r.status==="archive") archives.push({n:it.n, f:it.f, q:it.q, subj:it.subj, kind:it.kind, tags:r.tags, note:r.note});
+  }
+  return {generated_at:new Date().toISOString(), total:ITEMS.length, pass, issues, archives};
+}
+function reportText(){
+  const d = reportData();
+  const out = [`【附圖審圖回報】共 ${d.total} 張｜通過 ${d.pass}｜有問題 ${d.issues.length}｜封存 ${d.archives.length}`];
+  if (d.issues.length){
+    out.push("", `## 需重修 / 重繪（${d.issues.length} 張）`);
+    for (const x of d.issues){
+      out.push(`- #${String(x.n).padStart(3,"0")} ${x.f} (${x.q})${x.tags.length?` [${x.tags.join("、")}]`:""}${x.note.trim()?` — ${x.note.trim()}`:""}`);
+    }
+  }
+  if (d.archives.length){
+    out.push("", `## 建議封存（${d.archives.length} 張）`);
+    for (const x of d.archives){
+      out.push(`- #${String(x.n).padStart(3,"0")} ${x.f} (${x.q})${x.tags.length?` [${x.tags.join("、")}]`:""}${x.note.trim()?` — ${x.note.trim()}`:""}`);
+    }
+  }
+  if (!d.issues.length && !d.archives.length) out.push("", "（尚未標記任何「有問題」或「封存」項目）");
+  return out.join("\n");
+}
+function dlJson(){
+  const b = new Blob([JSON.stringify({version:1, report:reportData(), state}, null, 2)], {type:"application/json"});
+  const u = URL.createObjectURL(b), a = document.createElement("a");
+  a.href = u; a.download = `figure_review_report_${new Date().toISOString().slice(0,10)}.json`;
+  a.click(); URL.revokeObjectURL(u);
+}
+
+$("#list").addEventListener("click", e => {
+  const z = e.target.closest("[data-zoom]");
+  if (z){
+    const it = ITEMS.find(x=>x.f===z.dataset.fn);
+    if (it && it[z.dataset.zoom]){
+      $("#lb-t").textContent = `${z.dataset.zoom==="b"?"原圖":"重繪/精修後"} — ${it.f}`;
+      $("#lb-i").src = it[z.dataset.zoom];
+      $("#lb").classList.add("open");
+    }
+    return;
+  }
+  const b = e.target.closest("[data-act]");
+  if (!b) return;
+  const r = rec(b.dataset.fn);
+  if (b.dataset.act === "st"){
+    r.status = r.status === b.dataset.st ? "todo" : b.dataset.st;
+  } else if (b.dataset.act === "tag"){
+    const i = r.tags.indexOf(b.dataset.tag);
+    if (i >= 0) r.tags.splice(i, 1);
+    else { r.tags.push(b.dataset.tag); if (r.status==="todo"||r.status==="pass") r.status="issue"; }
+  }
+  save(); render();
+});
+$("#list").addEventListener("input", e => {
+  if (e.target.dataset && e.target.dataset.act === "note"){
+    const r = rec(e.target.dataset.fn);
+    r.note = e.target.value;
+    if (r.note.trim() && r.status === "todo"){
+      r.status = "issue";
+      const c = e.target.closest(".card");
+      if (c){ c.classList.add("st-issue"); c.querySelector('[data-st="issue"]')?.classList.add("on"); }
+    }
+    save();
+  }
+});
+$("#st-tabs").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  fSt = b.dataset.st; page = 0; fi = 0; render();
+});
+$("#f-sub").onchange = e => { fSub = e.target.value; page = 0; fi = 0; render(); };
+$("#f-kind").onchange = e => { fKind = e.target.value; page = 0; fi = 0; render(); };
+$("#f-q").oninput = e => { fQ = e.target.value; page = 0; fi = 0; render(); };
+$("#m-grid").onclick = () => { mode = "grid"; render(); };
+$("#m-focus").onclick = () => { mode = "focus"; render(); };
+$("#prev").onclick = () => { mode==="focus" ? fi-- : page--; render(); scrollTo(0,0); };
+$("#next").onclick = () => { mode==="focus" ? fi++ : page++; render(); scrollTo(0,0); };
+$("#btn-export").onclick = () => { $("#exp-ta").value = reportText(); $("#exp-msg").textContent = ""; $("#exp").classList.add("open"); };
+$("#exp-x").onclick = () => $("#exp").classList.remove("open");
+$("#exp-dl").onclick = dlJson;
+$("#btn-dl").onclick = dlJson;
+$("#exp-cp").onclick = async () => {
+  const ta = $("#exp-ta");
+  try { await navigator.clipboard.writeText(ta.value); $("#exp-msg").textContent = "已複製，直接貼回對話框即可！"; }
+  catch (_) { ta.select(); document.execCommand("copy"); $("#exp-msg").textContent = "已選取文字，若未複製請按 Ctrl+C / Cmd+C。"; }
+};
+$("#in-import").onchange = e => {
+  const file = e.target.files[0]; if (!file) return;
+  const rd = new FileReader();
+  rd.onload = () => {
+    try { const p = JSON.parse(rd.result); state = (p && p.state) ? p.state : p; save(); render(); alert("已匯入審圖紀錄！"); }
+    catch (_) { alert("匯入失敗：JSON 格式錯誤"); }
+  };
+  rd.readAsText(file); e.target.value = "";
+};
+$("#btn-reset").onclick = () => {
+  if (!confirm("確定清空所有審圖標記與備註嗎？建議先下載 JSON 備份。")) return;
+  state = {}; save(); render();
+};
+$("#lb-x").onclick = () => $("#lb").classList.remove("open");
+$("#lb").onclick = e => { if (e.target.id === "lb") $("#lb").classList.remove("open"); };
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape"){ $("#lb").classList.remove("open"); $("#exp").classList.remove("open"); return; }
+  if (mode !== "focus") return;
+  const t = (e.target.tagName || "").toLowerCase();
+  if (t==="textarea" || t==="input" || t==="select") return;
+  const f = filtered(); if (!f.length) return;
+  const cur = f[fi];
+  if (e.key==="ArrowLeft" && fi>0){ fi--; render(); }
+  else if (e.key==="ArrowRight" && fi<f.length-1){ fi++; render(); }
+  else if (e.key==="1"){ rec(cur.f).status="pass"; save(); if (fi<f.length-1) fi++; render(); }
+  else if (e.key==="2"){ rec(cur.f).status="issue"; save(); render(); }
+  else if (e.key==="3"){ rec(cur.f).status="archive"; save(); if (fi<f.length-1) fi++; render(); }
+});
+
+(async () => {
+  try {
+    ITEMS = await (await fetch("/figure-review/items.json")).json();
+    $("#save-ind").textContent = "自動儲存已啟用（本機瀏覽器）";
+    stats(); render();
+  } catch (err) {
+    $("#list").innerHTML = `<div class="empty">載入 /figure-review/items.json 失敗。</div>`;
+  }
+})();
+</script></body></html>
