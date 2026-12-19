@@ -100,8 +100,8 @@ textarea{width:100%;border:1px solid var(--line);background:var(--bg);border-rad
       <button data-st="archive">封存</button>
       <button data-st="pass">通過</button>
     </div>
-    <select id="f-sub"><option value="all">全部科目</option><option>數學</option><option>自然</option><option>社會</option></select>
-    <select id="f-kind"><option value="all">全部類型</option><option value="svg">SVG 向量重繪</option><option value="clean">純白精修</option></select>
+    <select id="f-sub"><option value="all">全部科目</option><option>國文</option><option>英語</option><option>數學</option><option>自然</option><option>社會</option></select>
+    <select id="f-kind"><option value="all">全部類型</option><option value="svg">SVG 向量重繪</option><option value="ai">AI 產圖外包</option><option value="clean">純白精修</option></select>
     <input id="f-q" type="search" placeholder="搜尋檔名 / 題號 / 題幹 / 備註…">
     <button id="m-grid" class="btn">清單</button>
     <button id="m-focus" class="btn">單張專注</button>
@@ -187,7 +187,7 @@ function filtered(){
 function cardHtml(it, focus){
   const r = rec(it.f);
   const stCls = r.status==="pass"?"st-pass":r.status==="issue"?"st-issue":r.status==="archive"?"st-archive":"";
-  const kLbl = it.kind==="svg"?"SVG 向量重繪":"純白精修";
+  const kLbl = it.kind==="svg"?"SVG 向量重繪":it.kind==="ai"?"AI 產圖外包":"純白精修";
   const ans = Array.isArray(it.ans) ? it.ans.join("、") : (it.ans || "");
   return `<article class="card ${stCls} ${focus?"focus":""}" data-fn="${esc(it.f)}">
     <div class="card-hd">

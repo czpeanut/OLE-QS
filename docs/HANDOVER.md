@@ -8,6 +8,7 @@
 
 ```json
 [
+{"t":"2026-12-19T14:56:00+08:00","a":"U","c":"-","i":[["D","handoff/AI_IMAGE_GEN_FIXED","收件AI產圖回件145張(fixed=49/keep=94/drop=2)並完成縮圖目視複審"],["D","web/public/figure-review/","併入49張AI產圖對照至附圖審圖台(累計256組)"],["D","web/lib/data/figure_blocked.json","封存2張drop圖(浮水印+嚴重過暗歷史人像)累計停用166題"],["X","docs/agent/VECTOR_REDRAW_QUEUE.json","請主工M於Supabase將figure_blocked.json內166題標為rejected"]]},
 {"t":"2026-12-19T14:44:00+08:00","a":"U","c":"-","i":[["D","web/public/review-figures.html","於原審題台新增靜態附圖審圖台(207組原圖/重繪對照、放大檢視、問題標籤、localStorage自動儲存、一鍵複製回報)，未動web/lib與client"],["D","web/public/figure-review/","匯出items.json(118KB)與414張WebP縮圖(4.42MB)"],["D","web/public/review-home.html","新增附圖審圖台入口卡片"]]},
 {"t":"2026-12-19T15:35:00+08:00","a":"U","c":"-","i":[["D","handoff/FIGURE_REPAIR_STRICT/fixed","內部完成207張幾何/圖表/等高線SVG向量重繪與純白精修(todo=0)"],["D","docs/handoff_zips/handoff_AI_IMAGE_GEN.zip","打包145張國文/英語/生物/歷史AI產圖工作包並上傳Drive"],["D","web/lib/data/figure_blocked.json","複審原keep與待修圖加封存不可修復掃描照，累計停用162題"],["X","docs/agent/VECTOR_REDRAW_QUEUE.json","請主工M於Supabase將figure_blocked.json內162題標為rejected"]]},
 {"t":"2026-12-19T15:08:00+08:00","a":"U","c":"-","i":[["D","web/lib/data/figure_blocked.json","拉高標準加封存15張翻拍/模糊/掃描文字圖，累計停用108題"],["D","handoff/FIGURE_REPAIR_STRICT","嚴格精修94張(純白底/去單側邊線/去圖號標籤)並更新檢視網頁"],["X","docs/agent/FIGURE_AUDIT_FULL.json","請主工M於Supabase將figure_blocked.json內108題標為rejected"]]},
