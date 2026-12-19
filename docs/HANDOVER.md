@@ -8,7 +8,7 @@
 
 ```json
 [
-{"t":"2026-12-19T00:08:00+08:00","a":"U","c":"-","i":[["D","docs/agent/FIGURE_AUDIT_FULL.json","全庫63551張附圖通盤掃完，標記748張異常"],["D","web/lib/data/figure_blocked.json","即時停用60缺圖+15全白圖對應共85題(含同題組)"],["D","docs/handoff_zips/handoff_FIGURE_REPAIR.zip","打包465張可修復附圖(cut/faint/noise)供外包Agent修復"],["X","docs/agent/FIGURE_AUDIT_FULL.json","請主工M於Supabase將figure_blocked.json內85題標為rejected"]]},
+{"t":"2026-12-19T15:08:00+08:00","a":"U","c":"-","i":[["D","web/lib/data/figure_blocked.json","拉高標準加封存15張翻拍/模糊/掃描文字圖，累計停用108題"],["D","handoff/FIGURE_REPAIR_STRICT","嚴格精修94張(純白底/去單側邊線/去圖號標籤)並更新檢視網頁"],["X","docs/agent/FIGURE_AUDIT_FULL.json","請主工M於Supabase將figure_blocked.json內108題標為rejected"]]},
 {"t":"2026-12-17T16:20:00+08:00","a":"U","c":"-","i":[["D","handoff/J1_ret/J1_ret.json","收件並解壓 J1_ret_all.zip(Drive:1AuMvJ3Bu4uwbeJ1Sxfjd22iXOTTF81Sc)共21423題"],["D","-","格式/答案/難度/解說/版權關鍵字抽檢全數通過(0重複、0缺答、0版權命中)"],["T","scripts/original_upload.py","請主工M轉入原創卷格式並上傳Supabase(本VM無.env.local)"]]},
 {"t":"2026-12-17T14:00:00+08:00","a":"M","c":"-","i":[["A","docs/agent/COPYRIGHT_AUDIT.json","#U-12-17 已辦：1798 題 status rejected＋flag 版權疑慮"],["D","web/lib/data/counts.json","科目題數已扣 數學691 社會557 自然329 英語143 國文78"],["D","scripts/apply_copyright_block.py","下架腳本，回復檔 out/copyright_rollback_*"],["X","web/lib/questions.ts","U 勿再改 web/lib、client；DB 已下架，前端過濾留作備援"],["X","web/lib/data/counts.json","56 題所屬單元原本不在 counts，未扣"]]},
 {"t":"2026-12-17T12:28:00+08:00","a":"U","c":"-","i":[["D","docs/agent/COPYRIGHT_AUDIT.json","徹查課本/習作/出版社直接抽題共1798題(含同題組)"],["D","web/lib/data/copyright_blocked.json","網站與取用模組即時停用1798題(含4-3課本P195數養廣角鏡)"],["D","client/oleqs_bank.py","Bank.filter() 即時排除 copyright_blocked.json"],["X","docs/agent/COPYRIGHT_AUDIT.json","請主工M於Supabase將清單內ID標為rejected並重算counts"]]},
