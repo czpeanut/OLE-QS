@@ -23,7 +23,12 @@ tr.sec td{font-weight:700;background:rgba(127,127,127,.08);text-align:left}
 .bar{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.bar input{flex:1;min-width:160px}
 .item{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:10px 0}
 .item .id{color:var(--muted);font-size:12px;word-break:break-all}
-.item .stem{white-space:pre-wrap;margin:6px 0}
+.item .stem{margin:6px 0}
+.stem-txt{white-space:pre-wrap}
+.md-wrap{overflow-x:auto;margin:6px 0}
+table.md-t{border-collapse:collapse;font-size:13px;background:var(--panel)}
+table.md-t th,table.md-t td{border:1px solid var(--line);padding:4px 9px;text-align:left;vertical-align:top;white-space:normal}
+table.md-t th{background:rgba(127,127,127,.08);font-weight:700}
 .opt{margin:2px 0;color:var(--muted);font-size:14px}
 .ans{margin-top:6px;font-size:14px}.ans b{color:var(--bad)}.why{color:var(--warn);font-size:14px;margin-top:4px;white-space:pre-wrap}
 .pg{display:flex;gap:10px;align-items:center;margin:14px 0}.pg button{font:inherit;padding:6px 14px;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:8px}
@@ -77,6 +82,18 @@ async function load(k){
   $("#list").innerHTML="載入中…";
   items=await (await fetch(`/agent-review/items_${k}.json`)).json();draw();
 }
+function fmtStem(s){
+  const lines=String(s??"").split(/\r?\n/),out=[];
+  for(let i=0;i<lines.length;i++){
+    if(/^\s*\|.*\|\s*$/.test(lines[i])){
+      const rows=[];while(i<lines.length&&/^\s*\|.*\|\s*$/.test(lines[i])){rows.push(lines[i]);i++}i--;
+      const body=rows.filter(r=>!/^\s*\|[\s:\-|]+\|\s*$/.test(r)).map(r=>r.trim().replace(/^\||\|$/g,"").split("|").map(c=>c.trim()));
+      if(body.length){out.push('<div class="md-wrap"><table class="md-t">'+body.map((r,k)=>"<tr>"+r.map(c=>`<${k?"td":"th"}>${esc(c)}</${k?"td":"th"}>`).join("")+"</tr>").join("")+"</table></div>");continue}
+    }
+    if(lines[i].trim()!==""||(out.length&&!out[out.length-1].endsWith("</div>")))out.push(`<div class="stem-txt">${esc(lines[i])}</div>`);
+  }
+  return out.join("");
+}
 function draw(scroll){
   const sub=$("#sub").value,q=$("#q").value.trim();
   const f=items.filter(x=>(!sub||x.s.startsWith(sub))&&(!q||(x.id+x.stem+x.why).includes(q)));
@@ -84,7 +101,7 @@ function draw(scroll){
   $("#pn").textContent=`第 ${page+1} / ${pages} 頁，共 ${fmt(f.length)} 題`;
   $("#prev").disabled=page===0;$("#next").disabled=page>=pages-1;
   $("#list").innerHTML=f.slice(page*PER,(page+1)*PER).map(x=>`<div class="item"><div class="id">${esc(x.id)}　${esc(x.s)}　${esc(x.g)}</div>
-   <div class="stem">${esc(x.stem)}</div>${x.opts.map(o=>`<div class="opt">${esc(o[0])}　${esc(o[1])}</div>`).join("")}
+   <div class="stem">${fmtStem(x.stem)}</div>${x.opts.map(o=>`<div class="opt">${esc(o[0])}　${esc(o[1])}</div>`).join("")}
    <div class="ans">原答案：${esc(x.old.join("、")||"（無）")}${x.new.length&&cur!=="text"?`　→　agent：<b>${esc(x.new.join("、"))}</b>`:""}</div>
    ${x.why?`<div class="why">${esc(x.why)}</div>`:""}</div>`).join("")||"<p class='sub'>沒有符合的題目</p>";
   if(scroll)scrollTo(0,$("#tabs").offsetTop-10);

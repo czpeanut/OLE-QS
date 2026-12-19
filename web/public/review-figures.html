@@ -48,9 +48,15 @@ kbd{border:1px solid var(--line);border-radius:4px;padding:0 5px;font-size:11px;
 .img-well{background:#fff;min-height:150px;display:flex;align-items:center;justify-content:center;padding:8px;cursor:zoom-in}
 .img-well img{max-width:100%;max-height:240px;object-fit:contain}
 .focus .img-well img{max-height:420px}
-.stem{margin:0 12px 10px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--sub-bg);font-size:13px;white-space:pre-wrap}
-.opts{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:4px;font-size:12px;color:var(--muted)}
-.ans{display:inline-block;margin-left:8px;padding:0 6px;border-radius:5px;background:var(--panel);border:1px solid var(--line);font-family:ui-monospace,monospace;font-size:12px}
+.stem{margin:0 12px 10px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--sub-bg);font-size:13px;line-height:1.6}
+.stem-txt{white-space:pre-wrap}
+.md-wrap{overflow-x:auto;margin:6px 0}
+table.md-t{border-collapse:collapse;font-size:12.5px;background:var(--panel);min-width:240px}
+table.md-t th,table.md-t td{border:1px solid var(--line);padding:4px 9px;text-align:left;vertical-align:top}
+table.md-t th{background:var(--sub-bg);font-weight:700}
+.opts{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:6px;font-size:12px;color:var(--muted)}
+.ans-row{margin-top:6px}
+.ans{display:inline-block;padding:1px 7px;border-radius:5px;background:var(--panel);border:1px solid var(--line);font-family:ui-monospace,monospace;font-size:12px;font-weight:600}
 .ctrl{padding:0 12px 12px;display:flex;flex-direction:column;gap:8px}
 .chips{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
 .chip{border:1px solid var(--line);background:var(--panel);border-radius:99px;padding:2px 9px;font-size:12px;cursor:pointer}
@@ -184,6 +190,29 @@ function filtered(){
     return true;
   });
 }
+function fmtStem(s){
+  const lines = String(s ?? "").split(/\r?\n/);
+  const out = [];
+  for (let i = 0; i < lines.length; i++){
+    if (/^\s*\|.*\|\s*$/.test(lines[i])){
+      const rows = [];
+      while (i < lines.length && /^\s*\|.*\|\s*$/.test(lines[i])){ rows.push(lines[i]); i++; }
+      i--;
+      const body = rows.filter(r => !/^\s*\|[\s:\-|]+\|\s*$/.test(r))
+        .map(r => r.trim().replace(/^\||\|$/g, "").split("|").map(c => c.trim()));
+      if (body.length){
+        out.push('<div class="md-wrap"><table class="md-t">' + body.map((r, k) =>
+          "<tr>" + r.map(c => `<${k?"td":"th"}>${esc(c)}</${k?"td":"th"}>`).join("") + "</tr>"
+        ).join("") + "</table></div>");
+        continue;
+      }
+    }
+    if (lines[i].trim() !== "" || (out.length && !out[out.length-1].endsWith("</div>"))){
+      out.push(`<div class="stem-txt">${esc(lines[i])}</div>`);
+    }
+  }
+  return out.join("");
+}
 function cardHtml(it, focus){
   const r = rec(it.f);
   const stCls = r.status==="pass"?"st-pass":r.status==="issue"?"st-issue":r.status==="archive"?"st-archive":"";
@@ -213,7 +242,7 @@ function cardHtml(it, focus){
         <div class="img-well" data-zoom="a" data-fn="${esc(it.f)}">${it.a ? `<img loading="lazy" src="${it.a}" alt="重繪後">` : `<span class="muted">（無圖）</span>`}</div>
       </div>
     </div>
-    ${it.stem ? `<div class="stem">${esc(it.stem)}${ans ? `<span class="ans">答案：${esc(ans)}</span>`:""}${it.opts&&it.opts.length?`<div class="opts">${it.opts.map(o=>`<span>${esc(o)}</span>`).join("")}</div>`:""}</div>`:""}
+    ${it.stem ? `<div class="stem">${fmtStem(it.stem)}${it.opts&&it.opts.length?`<div class="opts">${it.opts.map(o=>`<span>${esc(o)}</span>`).join("")}</div>`:""}${ans ? `<div class="ans-row"><span class="ans">答案：${esc(ans)}</span></div>`:""}</div>`:""}
     <div class="ctrl">
       <div class="chips"><span class="muted">問題標籤：</span>${TAGS.map(t=>`<button type="button" class="chip ${r.tags.includes(t)?"on":""}" data-act="tag" data-tag="${esc(t)}" data-fn="${esc(it.f)}">${esc(t)}</button>`).join("")}</div>
       <textarea rows="2" data-act="note" data-fn="${esc(it.f)}" placeholder="補充說明（例如：角 B 標錯位置、右邊線段沒接上、文字被裁切、建議改 AI 產圖…）">${esc(r.note)}</textarea>
