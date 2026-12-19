@@ -8,6 +8,7 @@
 
 ```json
 [
+{"t":"2026-12-19T15:21:00+08:00","a":"U","c":"-","i":[["D","web/public/figure-review/","完成審圖回報#002/#004/#005/#006/#007/#008高精度SVG向量重繪，以及#015向量重繪、#017/#020/#021/#023邊線清除、#024補齊丙丁標籤"],["D","web/lib/data/figure_blocked.json","依回報封存#016(doc_111_嘉義_北興_社會_地理_g9s1e2_s1_31)，累計停用167題"],["X","docs/HANDOVER.md","請主工M協助確認並處理：doc_111_彰化_埤頭_社會_地理_g7s1e2_s1_6 題幹images含s1_6_f1(四合剖面圖)但options已有optA-D，應移除題幹重複圖；doc_109_台中_立人_自然_物理_選修物理II_g11s2e1_s1_1 誤掛共用圖g1_1_20_f1且選項A-E缺圖"]]},
 {"t":"2026-12-19T15:10:00+08:00","a":"U","c":"-","i":[["D","docs/USING_THE_BANK.md","補齊外部調用表格格式規範（GFM管線表格可能出現於stem/group_stem/shared_text/options[].text、須自行解析且答案獨立成行、附JS最小範例）"],["D","docs/QUESTION_FORMAT.md","表格列加註外部調用解析義務與USING_THE_BANK.md索引"],["D","web/public/review-figures.html","修正Markdown表格渲染與補充說明textarea失焦bug"]]},
 {"t":"2026-12-19T14:56:00+08:00","a":"U","c":"-","i":[["D","handoff/AI_IMAGE_GEN_FIXED","收件AI產圖回件145張(fixed=49/keep=94/drop=2)並完成縮圖目視複審"],["D","web/public/figure-review/","併入49張AI產圖對照至附圖審圖台(累計256組)"],["D","web/lib/data/figure_blocked.json","封存2張drop圖(浮水印+嚴重過暗歷史人像)累計停用166題"],["X","docs/agent/VECTOR_REDRAW_QUEUE.json","請主工M於Supabase將figure_blocked.json內166題標為rejected"]]},
 {"t":"2026-12-19T14:44:00+08:00","a":"U","c":"-","i":[["D","web/public/review-figures.html","於原審題台新增靜態附圖審圖台(207組原圖/重繪對照、放大檢視、問題標籤、localStorage自動儲存、一鍵複製回報)，未動web/lib與client"],["D","web/public/figure-review/","匯出items.json(118KB)與414張WebP縮圖(4.42MB)"],["D","web/public/review-home.html","新增附圖審圖台入口卡片"]]},
