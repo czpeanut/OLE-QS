@@ -332,6 +332,8 @@ $("#list").addEventListener("click", e => {
     const i = r.tags.indexOf(b.dataset.tag);
     if (i >= 0) r.tags.splice(i, 1);
     else { r.tags.push(b.dataset.tag); if (r.status==="todo"||r.status==="pass") r.status="issue"; }
+  } else {
+    return;
   }
   save(); render();
 });
