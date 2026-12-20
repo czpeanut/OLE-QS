@@ -54,7 +54,11 @@ kbd{border:1px solid var(--line);border-radius:4px;padding:0 5px;font-size:11px;
 table.md-t{border-collapse:collapse;font-size:12.5px;background:var(--panel);min-width:240px}
 table.md-t th,table.md-t td{border:1px solid var(--line);padding:4px 9px;text-align:left;vertical-align:top}
 table.md-t th{background:var(--sub-bg);font-weight:700}
-.opts{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:6px;font-size:12px;color:var(--muted)}
+.opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px;margin-top:8px}
+.opt-card{border:1px solid var(--line);border-radius:8px;padding:6px 8px;background:var(--panel);font-size:12px}
+.opt-card.is-cur{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.opt-card img{display:block;width:100%;max-height:140px;object-fit:contain;background:#fff;border-radius:4px;margin-top:4px;cursor:zoom-in}
+.badge-role{background:var(--sub-bg);border-color:var(--accent);color:var(--accent);font-weight:700}
 .ans-row{margin-top:6px}
 .ans{display:inline-block;padding:1px 7px;border-radius:5px;background:var(--panel);border:1px solid var(--line);font-family:ui-monospace,monospace;font-size:12px;font-weight:600}
 .fix-banner{margin:0 12px 10px;padding:7px 10px;border:1px solid var(--accent);border-radius:8px;background:var(--sub-bg);font-size:12.5px;line-height:1.5}
@@ -228,11 +232,17 @@ function cardHtml(it, focus){
   const fixBanner = it.fix_note
     ? `<div class="fix-banner ${it.archived?"arc":""}"><b>${it.archived?"已封存":"已更新待複審"} (v${it.rev})：</b>${esc(it.fix_note)}${r.prev_note?`<div class="muted" style="margin-top:2px">上次備註：${esc(r.prev_note)}</div>`:""}</div>`
     : "";
+  const optsHtml = (it.all_opts && it.all_opts.length)
+    ? (it.all_opts.some(o => o.img)
+        ? `<div class="opts">${it.all_opts.map(o => `<div class="opt-card ${o.f===it.f?"is-cur":""}"><div><b>${esc(o.l)}.</b> ${esc(o.t)}</div>${o.img?`<img loading="lazy" src="${esc(o.img)}" data-zsrc="${esc(o.img)}" data-zt="${esc("選項 "+o.l+" — "+(o.f||""))}" alt="選項${esc(o.l)}">`:""}</div>`).join("")}</div>`
+        : `<div class="opts" style="display:flex;flex-wrap:wrap;gap:4px 14px">${it.all_opts.map(o=>`<span class="muted">${esc(o.l)}. ${esc(o.t)}</span>`).join("")}</div>`)
+    : (it.opts && it.opts.length ? `<div class="opts" style="display:flex;flex-wrap:wrap;gap:4px 14px">${it.opts.map(o=>`<span class="muted">${esc(o)}</span>`).join("")}</div>` : "");
   return `<article class="card ${stCls} ${focus?"focus":""}" data-fn="${esc(it.f)}">
     <div class="card-hd">
       <div class="meta">
         <b>#${String(it.n).padStart(3,"0")}</b>
         <span class="badge">${esc(it.subj)}${it.sub && it.sub!==it.subj ? " · "+esc(it.sub) : ""}</span>
+        ${it.role ? `<span class="badge badge-role">${esc(it.role)}</span>` : ""}
         <span class="badge ${it.kind==="svg"?"badge-svg":""}">${kLbl}</span>
         ${isUpd ? `<span class="badge badge-new">${it.archived?"已封存":"已重修 v"+it.rev}</span>` : ""}
         <span class="fn">${esc(it.f)}</span>
@@ -254,7 +264,7 @@ function cardHtml(it, focus){
       </div>
     </div>
     ${fixBanner}
-    ${it.stem ? `<div class="stem">${fmtStem(it.stem)}${it.opts&&it.opts.length?`<div class="opts">${it.opts.map(o=>`<span>${esc(o)}</span>`).join("")}</div>`:""}${ans ? `<div class="ans-row"><span class="ans">答案：${esc(ans)}</span></div>`:""}</div>`:""}
+    ${it.stem ? `<div class="stem">${fmtStem(it.stem)}${optsHtml}${ans ? `<div class="ans-row"><span class="ans">答案：${esc(ans)}</span></div>`:""}</div>`:""}
     <div class="ctrl">
       <div class="chips"><span class="muted">問題標籤：</span>${TAGS.map(t=>`<button type="button" class="chip ${r.tags.includes(t)?"on":""}" data-act="tag" data-tag="${esc(t)}" data-fn="${esc(it.f)}">${esc(t)}</button>`).join("")}</div>
       <textarea rows="2" data-act="note" data-fn="${esc(it.f)}" placeholder="補充說明（例如：角 B 標錯位置、右邊線段沒接上、文字被裁切、建議改 AI 產圖…）">${esc(r.note)}</textarea>
@@ -325,6 +335,13 @@ function dlJson(){
 }
 
 $("#list").addEventListener("click", e => {
+  const zs = e.target.closest("[data-zsrc]");
+  if (zs){
+    $("#lb-t").textContent = zs.dataset.zt || "選項附圖";
+    $("#lb-i").src = zs.dataset.zsrc;
+    $("#lb").classList.add("open");
+    return;
+  }
   const z = e.target.closest("[data-zoom]");
   if (z){
     const it = ITEMS.find(x=>x.f===z.dataset.fn);
