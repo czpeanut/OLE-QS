@@ -1,6 +1,9 @@
 <!doctype html>
 <html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>附圖審圖台</title>
+<link rel="stylesheet" href="/vendor/katex/katex.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script>window.katex || document.write('<script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"><\/script>')</script>
 <style>
 :root{--bg:#f4f5f7;--panel:#fff;--sub-bg:#f8f9fb;--line:#e1e4e9;--ink:#1b1f24;--muted:#687280;--accent:#2563c9;--warn:#b45309;--bad:#b42318;--ok:#1a7f4b;--warn-bg:#fef3c7;--bad-bg:#fee4e2;--ok-bg:#d1fadf}
 @media (prefers-color-scheme:dark){:root{--bg:#13161a;--panel:#1b1f25;--sub-bg:#21262d;--line:#2b3139;--ink:#e5e8ec;--muted:#99a2ae;--accent:#6aa2f2;--warn:#f0b35a;--bad:#f28b82;--ok:#6fd3a0;--warn-bg:#3b2f13;--bad-bg:#3c1d1a;--ok-bg:#143326}}
@@ -200,6 +203,32 @@ function filtered(){
     return true;
   });
 }
+function fmtInl(s){
+  const str = String(s ?? "");
+  const parts = [];
+  let i = 0;
+  const pushText = t => {
+    let h = esc(t).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>");
+    h = h.replace(/&lt;u(\s+class=&quot;dbl&quot;)?&gt;([\s\S]*?)&lt;\/u&gt;/g, (_, c, b) => `<u${c?' class="dbl"':""}>${b}</u>`);
+    parts.push(h);
+  };
+  const re = /\$\$([\s\S]+?)\$\$|\$([^$\n]+?)\$/g;
+  let m;
+  while ((m = re.exec(str)) !== null){
+    if (m.index > i) pushText(str.slice(i, m.index));
+    const tex = (m[1] ?? m[2]).trim();
+    const disp = m[1] != null;
+    if (window.katex){
+      try { parts.push(katex.renderToString(tex, {displayMode: disp, throwOnError: false, strict: "ignore", trust: false})); }
+      catch (_) { parts.push(esc(m[0])); }
+    } else {
+      parts.push(esc(m[0]));
+    }
+    i = re.lastIndex;
+  }
+  if (i < str.length) pushText(str.slice(i));
+  return parts.join("");
+}
 function fmtStem(s){
   const lines = String(s ?? "").split(/\r?\n/);
   const out = [];
@@ -212,13 +241,13 @@ function fmtStem(s){
         .map(r => r.trim().replace(/^\||\|$/g, "").split("|").map(c => c.trim()));
       if (body.length){
         out.push('<div class="md-wrap"><table class="md-t">' + body.map((r, k) =>
-          "<tr>" + r.map(c => `<${k?"td":"th"}>${esc(c)}</${k?"td":"th"}>`).join("") + "</tr>"
+          "<tr>" + r.map(c => `<${k?"td":"th"}>${fmtInl(c)}</${k?"td":"th"}>`).join("") + "</tr>"
         ).join("") + "</table></div>");
         continue;
       }
     }
     if (lines[i].trim() !== "" || (out.length && !out[out.length-1].endsWith("</div>"))){
-      out.push(`<div class="stem-txt">${esc(lines[i])}</div>`);
+      out.push(`<div class="stem-txt">${fmtInl(lines[i])}</div>`);
     }
   }
   return out.join("");
@@ -234,9 +263,9 @@ function cardHtml(it, focus){
     : "";
   const optsHtml = (it.all_opts && it.all_opts.length)
     ? (it.all_opts.some(o => o.img)
-        ? `<div class="opts">${it.all_opts.map(o => `<div class="opt-card ${o.f===it.f?"is-cur":""}"><div><b>${esc(o.l)}.</b> ${esc(o.t)}</div>${o.img?`<img loading="lazy" src="${esc(o.img)}" data-zsrc="${esc(o.img)}" data-zt="${esc("選項 "+o.l+" — "+(o.f||""))}" alt="選項${esc(o.l)}">`:""}</div>`).join("")}</div>`
-        : `<div class="opts" style="display:flex;flex-wrap:wrap;gap:4px 14px">${it.all_opts.map(o=>`<span class="muted">${esc(o.l)}. ${esc(o.t)}</span>`).join("")}</div>`)
-    : (it.opts && it.opts.length ? `<div class="opts" style="display:flex;flex-wrap:wrap;gap:4px 14px">${it.opts.map(o=>`<span class="muted">${esc(o)}</span>`).join("")}</div>` : "");
+        ? `<div class="opts">${it.all_opts.map(o => `<div class="opt-card ${o.f===it.f?"is-cur":""}"><div><b>${esc(o.l)}.</b> ${fmtInl(o.t)}</div>${o.img?`<img loading="lazy" src="${esc(o.img)}" data-zsrc="${esc(o.img)}" data-zt="${esc("選項 "+o.l+" — "+(o.f||""))}" alt="選項${esc(o.l)}">`:""}</div>`).join("")}</div>`
+        : `<div class="opts" style="display:flex;flex-wrap:wrap;gap:4px 14px">${it.all_opts.map(o=>`<span class="muted">${esc(o.l)}. ${fmtInl(o.t)}</span>`).join("")}</div>`)
+    : (it.opts && it.opts.length ? `<div class="opts" style="display:flex;flex-wrap:wrap;gap:4px 14px">${it.opts.map(o=>`<span class="muted">${fmtInl(o)}</span>`).join("")}</div>` : "");
   return `<article class="card ${stCls} ${focus?"focus":""}" data-fn="${esc(it.f)}">
     <div class="card-hd">
       <div class="meta">
