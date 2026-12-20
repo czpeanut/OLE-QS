@@ -465,7 +465,7 @@ function syncRevisions(){
     if (itemRev > seenRev){
       if (it.archived){
         r.status = "archive";
-      } else if (r.status === "issue"){
+      } else if (r.status === "issue" || r.status === "archive"){
         if (r.note && r.note.trim()) r.prev_note = r.note.trim();
         if (r.tags && r.tags.length) r.prev_tags = r.tags.slice();
         r.status = "todo";
