@@ -94,7 +94,8 @@ textarea{width:100%;border:1px solid var(--line);background:var(--bg);border-rad
     </div>
     <div class="row">
       <button id="btn-refresh" class="btn" title="即時抓最新 items.json 與重繪圖">重新檢查更新</button>
-      <button id="btn-export" class="btn btn-primary">複製問題回報 (<span id="cnt-rep">0</span>)</button>
+      <button id="btn-submit" class="btn btn-primary">直接回報給 Agent (<span id="cnt-rep">0</span>)</button>
+      <button id="btn-export" class="btn">預覽/複製</button>
       <button id="btn-dl" class="btn">下載 JSON</button>
       <label class="btn">匯入 JSON<input id="in-import" type="file" accept=".json,application/json" hidden></label>
       <button id="btn-reset" class="btn muted">重置</button>
@@ -168,13 +169,43 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const rec = fn => (state[fn] || (state[fn] = {status:"todo", tags:[], note:""}));
 
-function save(){
+let cloudTimer = null;
+let cloudSaving = false;
+function fmtTime(d){
+  return `${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}:${String(d.getSeconds()).padStart(2,"0")}`;
+}
+async function pushCloudState(action = "save", reportObj = null){
+  cloudSaving = true;
+  try {
+    const payload = { action, state };
+    if (reportObj) payload.report = reportObj;
+    const res = await fetch("/api/figure-review", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    const j = await res.json();
+    if (!res.ok || !j.ok) throw new Error(j.error || ("HTTP " + res.status));
+    const t = fmtTime(new Date());
+    $("#save-ind").textContent = action === "submit_report"
+      ? `✅ 已直接回報並儲存至雲端 (${t})`
+      : `已自動儲存至雲端 ${t}`;
+    return j;
+  } catch (err) {
+    $("#save-ind").textContent = `已暫存本機（雲端同步失敗）`;
+    throw err;
+  } finally {
+    cloudSaving = false;
+  }
+}
+function save(immediateCloud){
   try {
     localStorage.setItem(KEY, JSON.stringify(state));
-    const d = new Date();
-    $("#save-ind").textContent = `已儲存 ${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}:${String(d.getSeconds()).padStart(2,"0")}`;
-  } catch (_) { $("#save-ind").textContent = "儲存失敗"; }
+    $("#save-ind").textContent = "雲端同步中…";
+  } catch (_) { $("#save-ind").textContent = "本機儲存失敗"; }
   stats();
+  clearTimeout(cloudTimer);
+  cloudTimer = setTimeout(() => { pushCloudState("save").catch(() => {}); }, immediateCloud ? 50 : 600);
 }
 function stats(){
   let ok=0, bad=0, arc=0;
@@ -418,6 +449,35 @@ $("#m-grid").onclick = () => { mode = "grid"; render(); };
 $("#m-focus").onclick = () => { mode = "focus"; render(); };
 $("#prev").onclick = () => { mode==="focus" ? fi-- : page--; render(); scrollTo(0,0); };
 $("#next").onclick = () => { mode==="focus" ? fi++ : page++; render(); scrollTo(0,0); };
+$("#btn-submit").onclick = async () => {
+  const btn = $("#btn-submit");
+  const d = reportData();
+  const txt = reportText();
+  const prevHtml = btn.innerHTML;
+  btn.disabled = true;
+  btn.textContent = "送出中…";
+  try {
+    clearTimeout(cloudTimer);
+    await pushCloudState("submit_report", {
+      summary: {
+        total: d.total,
+        pass: d.pass,
+        issue: d.issues.length,
+        archive: d.archives.length,
+      },
+      report_text: txt,
+      issues: d.issues,
+      archives: d.archives,
+    });
+    alert(`已直接回報給 Agent 並自動儲存！\n通過 ${d.pass}｜有問題 ${d.issues.length}｜封存 ${d.archives.length}\n\n回到對話框告訴我「看回報」或任何指令即可直接讀取處理。`);
+  } catch (err) {
+    alert("直接回報失敗，請稍後再試或改用「預覽/複製」貼回對話框。\n錯誤：" + (err && err.message ? err.message : err));
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = prevHtml;
+    stats();
+  }
+};
 $("#btn-export").onclick = () => { $("#exp-ta").value = reportText(); $("#exp-msg").textContent = ""; $("#exp").classList.add("open"); };
 $("#exp-x").onclick = () => $("#exp").classList.remove("open");
 $("#exp-dl").onclick = dlJson;
@@ -431,14 +491,14 @@ $("#in-import").onchange = e => {
   const file = e.target.files[0]; if (!file) return;
   const rd = new FileReader();
   rd.onload = () => {
-    try { const p = JSON.parse(rd.result); state = (p && p.state) ? p.state : p; save(); render(); alert("已匯入審圖紀錄！"); }
+    try { const p = JSON.parse(rd.result); state = (p && p.state) ? p.state : p; save(true); render(); alert("已匯入審圖紀錄並同步雲端！"); }
     catch (_) { alert("匯入失敗：JSON 格式錯誤"); }
   };
   rd.readAsText(file); e.target.value = "";
 };
 $("#btn-reset").onclick = () => {
   if (!confirm("確定清空所有審圖標記與備註嗎？建議先下載 JSON 備份。")) return;
-  state = {}; save(); render();
+  state = {}; save(true); render();
 };
 $("#lb-x").onclick = () => $("#lb").classList.remove("open");
 $("#lb").onclick = e => { if (e.target.id === "lb") $("#lb").classList.remove("open"); };
@@ -480,18 +540,47 @@ function syncRevisions(){
   }
   return synced;
 }
+function mergeCloudState(cloud){
+  if (!cloud || typeof cloud !== "object") return false;
+  let changed = false;
+  for (const [k, cr] of Object.entries(cloud)){
+    if (!cr || typeof cr !== "object") continue;
+    const lr = state[k];
+    if (!lr || ((!lr.status || lr.status === "todo") && !lr.note && (!lr.tags || !lr.tags.length)) || ((cr.rev || 1) > (lr.rev || 1))){
+      state[k] = cr;
+      changed = true;
+    }
+  }
+  return changed;
+}
 async function loadItems(manual){
   try {
-    const res = await fetch(`/figure-review/items.json?t=${Date.now()}`, {cache:"no-store"});
-    if (!res.ok) throw new Error("HTTP " + res.status);
-    ITEMS = await res.json();
+    const [itemsRes, cloudRes] = await Promise.all([
+      fetch(`/figure-review/items.json?t=${Date.now()}`, {cache:"no-store"}),
+      fetch(`/api/figure-review?t=${Date.now()}`, {cache:"no-store"}).catch(() => null),
+    ]);
+    if (!itemsRes.ok) throw new Error("HTTP " + itemsRes.status);
+    ITEMS = await itemsRes.json();
+    let cloudLoaded = false;
+    let shouldPushBack = false;
+    if (cloudRes && cloudRes.ok){
+      const cj = await cloudRes.json().catch(() => null);
+      if (cj && cj.ok && cj.state){
+        cloudLoaded = true;
+        if (Object.keys(cj.state).length === 0 && Object.keys(state).length > 0){
+          shouldPushBack = true;
+        } else if (mergeCloudState(cj.state)){
+          localStorage.setItem(KEY, JSON.stringify(state));
+        }
+      }
+    }
     const n = syncRevisions();
-    if (n > 0) save();
+    if (n > 0 || shouldPushBack) save(true);
     else stats();
     render();
     $("#save-ind").textContent = n > 0
       ? `已同步 ${n} 張新版重繪，自動轉為待複審`
-      : (manual ? "已是最新版本" : "自動儲存已啟用（本機瀏覽器）");
+      : (manual ? "已是最新版本" : (cloudLoaded ? "雲端自動儲存已連線" : "自動儲存已啟用（本機瀏覽器）"));
   } catch (err) {
     if (!ITEMS.length) $("#list").innerHTML = `<div class="empty">載入 /figure-review/items.json 失敗。</div>`;
     else $("#save-ind").textContent = "檢查更新失敗";
