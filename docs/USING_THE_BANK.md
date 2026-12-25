@@ -74,7 +74,7 @@ data/export/
 ├── papers.jsonl.gz         每行一份原卷：學校、段考、大題
 ├── taxonomy/
 │   ├── curriculum.json     各冊、各版本的單元表
-│   └── math_patterns.json  數學題型目錄
+│   └── math_patterns.json  五科題型目錄（檔名沿用舊稱）
 └── manifest.json           匯出時間、筆數、schema_version
 ```
 
@@ -105,7 +105,7 @@ data/export/
   "score": null,                // 原卷配分（多數沒有）
   "difficulty": 2,              // 1–5，只有數學有（null＝未評）
   "unit": {"publisher": "翰林", "subject": "數學", "code": "1-1", "title": "正數與負數", "chapter": "第1章 數與數線"},
-  "pattern": {"key": "7-1_1-1:T07", "name": "數線上兩點距離與坐標求解"},  // 數學題型，其他科 null
+  "pattern": {"key": "7-1_1-1:T07", "name": "數線上兩點距離與坐標求解"},  // 題型，五科都有；沒標到的題是 null
   "textbook_tags": ["七上 1-1 正數與負數"],
   "images": [{"key": "s1_8_f1", "label": null, "file": "doc_111_台北_新興_數學_g7s1e1/s1_8_f1.png"}],  // 題幹附圖
   "shared_images": [],          // 題組共用的附圖（同組每題都附）
@@ -175,8 +175,11 @@ data/export/
   資料來自 `taxonomy/curriculum.json`。
 - 英語主題表在 `curriculum.json` 的 `english`：每個主題有 `id`、`title`、適用冊別、各版本對應課次。
 
-**數學題型**（`pattern`）：61 個單元、648 個題型，鍵是「年級-學期_單元代號:題型代號」，例如 `7-1_1-1:T07`。
-`bank.patterns(7, 1, "1-1")` 列出某單元的題型（名稱、說明、題數），資料在 `taxonomy/math_patterns.json`。
+**題型**（`pattern`）：五科都有，約八成題目已標；沒標到的是 `null`。資料在 `taxonomy/math_patterns.json`（檔名沿用舊稱）。
+- 數學的鍵是「年級-學期_單元代號:題型代號」，例如 `7-1_1-1:T07`：`bank.patterns(7, 1, "1-1")`。
+- 其他科是「科目或子科_版本_年級-學期_單元代號:題型代號」，例如 `英語_共用_7-1_B1-01:T01`：
+  `bank.patterns(7, 1, "B1-01", subject="英語")`、`bank.patterns(8, 1, "5-5", subject="理化")`、
+  `bank.patterns(7, 2, "5-2", subject="歷史", publisher="南一")`。英語用「共用」，自然各版本合併用「翰林」。
 
 ## 題組（閱讀短文、共用圖）
 
@@ -267,7 +270,7 @@ git add data/export && git commit -m "Refresh bank export"
 
 - 題目文字由 AI 擷取並經 AI 初審，仍可能有少數錯字、漏圖；`corrected` 標示的是已修正的原卷或擷取錯誤。
   發現錯誤請記下題目 `id` 回報給題庫維護者（審題台：網站 `/review/7-1` 等）。
-- 難度、數學題型只有數學有；其他科的分類只到單元。
+- 題型與難度五科都有，但非數學科的部分難度由 AI 估計，未經作答資料校準；仍有約兩成題目沒有題型。
 - 同一題可能出現在多份卷（各校互相改編），目前沒有去重。
 - 聽力測驗、作文不收錄。
 - 這個 repo 的其他部分（`scripts/` 擷取管線、`web/` 網站、`apps/` 後端）是題庫維護用的，取用題目不需要動它們。

@@ -8,6 +8,7 @@
 
 ```json
 [
+{"t":"2026-12-25T19:00:00+08:00","a":"M","c":"-","i":[["D","client/oleqs_bank.py","patterns() 支援非數學科"],["D","docs/USING_THE_BANK.md","題型說明改為五科"],["X","web/public/index.html","U：隨機抽題「平均分配到各題型」僅數學，請開放五科"]]},
 {"t":"2026-12-25T18:00:00+08:00","a":"M","c":"-","i":[["D","Supabase question","視圖題答案更正5題：桃子腳C 崇林C 銘傳丁 左營D 永和A"],["D","data/export/questions.jsonl.gz","5題答案同步"],["D","doc_113_新北_崇林_數學_g7s2e3/s1_15_f1.png","去鄰題殘線、補回前面二字"],["T","-","其餘 AI 作答視圖題約30題待逐題核"]]},
 {"t":"2026-12-25T16:30:00+08:00","a":"M","c":"-","i":[["D","docs/agent/FIGURE_REASSIGN.json","圖錯位112筆：選項圖移除103、題幹錯圖換除17"],["D","docs/agent/SINGLE_OPT_DECISIONS.json","check 99、not_viewed 64 清零"],["X","data/high_school/fix_review.csv","題幹表格與原卷不同者屬修正版，勿改回原卷"],["D","scripts/export_senior.py","高中匯出改以 Supabase 現值覆蓋"],["D","data/export/","國高中快照重匯"],["B","-","154份數學三段卷：缺擷取金鑰與預算核可"],["T","-","台中二中111公民g11s1e3 s1_32 附圖疑非本題"],["Q","web/public/figure-review/","#2 3576張覆寫圖之原圖備份位置"]]},
 {"t":"2026-12-25T10:00:00+08:00","a":"M","c":"-","i":[["D","docs/agent/SINGLE_OPT_DECISIONS.json","鳳山g11s1e1 s1_4換回正圖（原誤掛s1_3選項D）"],["X","docs/agent/SINGLE_OPT_DECISIONS.json","圖錯位一題之線索：check先比對下一題題幹"]]},
