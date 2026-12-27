@@ -8,6 +8,7 @@
 
 ```json
 [
+{"t":"2026-12-27T06:40","a":"M","c":"-","i":[["D","scripts/redraw/","埤頭數學附圖向量重畫 239 張上線"],["D","docs/agent/FIGURE_REDRAW.json","重畫清單（可逐模組重跑）"],["D","docs/agent/PITOU_TEXT_FIXES.json","答案更正 8 題、題幹 1 題"],["X","scripts/figdraw.py","附圖重畫統一風格工具"],["X","-","原圖備份 assets/backup/20261227/"],["W","-","埤頭理化錯圖重畫 約 200 張"],["T","-","圖號文字改「如圖」"]]},
 {"t":"2026-12-26T12:00:00+08:00","a":"M","c":"-","i":[["D","scripts/figure_quality.py","全量附圖質感量測 62512 張"],["D","-","隨機160張目視：錯圖10% 低質感22% 僅殘渣14%"],["X","scripts/figure_restore.py","自動銳化會斷線失灰階，僅去殘渣可用"],["B","-","15 張附圖讀取 403"],["X","Supabase Storage assets","U：灰底圖勿以白色塗圖號，留白印"],["D","Supabase Storage assets/backup/20261226","重畫5張，原圖備份於此"]]},
 {"t":"2026-12-25T19:00:00+08:00","a":"M","c":"-","i":[["D","client/oleqs_bank.py","patterns() 支援非數學科"],["D","docs/USING_THE_BANK.md","題型說明改為五科"],["X","web/public/index.html","U：隨機抽題「平均分配到各題型」僅數學，請開放五科"]]},
 {"t":"2026-12-25T18:00:00+08:00","a":"M","c":"-","i":[["D","Supabase question","視圖題答案更正5題：桃子腳C 崇林C 銘傳丁 左營D 永和A"],["D","data/export/questions.jsonl.gz","5題答案同步"],["D","doc_113_新北_崇林_數學_g7s2e3/s1_15_f1.png","去鄰題殘線、補回前面二字"],["T","-","其餘 AI 作答視圖題約30題待逐題核"]]},
