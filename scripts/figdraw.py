@@ -187,7 +187,7 @@ def render(files):
         im.save(o, optimize=True)
 
 
-def raw(file, w, h, body): save_svg(file, f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}"><style>{CSS}</style><defs>{HATCH}<marker id="a" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0L10,4L0,8z" fill="#111"/></marker></defs>{body}</svg>')
+def raw(file, w, h, body): save_svg(file, f'<svg xmlns="http://www.w3.org/2000/svg" width="{w + 160}" height="{h + 120}" viewBox="-80 -60 {w + 160} {h + 120}"><style>{CSS}</style><defs>{HATCH}<marker id="a" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0L10,4L0,8z" fill="#111"/></marker></defs>{body}</svg>')
 
 
 def tx(x, y, t, c="t", size=None, anchor=None): return f'<text class="{c}" x="{x}" y="{y}" style="{f"font-size:{size}px;" if size else ""}{f"text-anchor:{anchor}" if anchor else ""}">{t}</text>'

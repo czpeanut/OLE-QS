@@ -8,6 +8,7 @@
 
 ```json
 [
+{"t":"2026-12-27T09:00","a":"M","c":"-","i":[["D","scripts/redraw/","埤頭理化附圖向量重畫 241 張上線"],["D","scripts/labdraw.py","實驗器材／電路／函數圖元件庫"],["D","docs/agent/PITOU_CHEM_TEXT_FIXES.json","答案更正 15 題、題幹 2 題"],["D","-","豆漿圖改掛 112 埤頭 g9s2e2_s1_16"],["T","-","埤頭地理、歷史、生物等錯圖重畫"],["T","-","圖號文字改「如圖」"]]},
 {"t":"2026-12-27T06:40","a":"M","c":"-","i":[["D","scripts/redraw/","埤頭數學附圖向量重畫 239 張上線"],["D","docs/agent/FIGURE_REDRAW.json","重畫清單（可逐模組重跑）"],["D","docs/agent/PITOU_TEXT_FIXES.json","答案更正 8 題、題幹 1 題"],["X","scripts/figdraw.py","附圖重畫統一風格工具"],["X","-","原圖備份 assets/backup/20261227/"],["W","-","埤頭理化錯圖重畫 約 200 張"],["T","-","圖號文字改「如圖」"]]},
 {"t":"2026-12-26T12:00:00+08:00","a":"M","c":"-","i":[["D","scripts/figure_quality.py","全量附圖質感量測 62512 張"],["D","-","隨機160張目視：錯圖10% 低質感22% 僅殘渣14%"],["X","scripts/figure_restore.py","自動銳化會斷線失灰階，僅去殘渣可用"],["B","-","15 張附圖讀取 403"],["X","Supabase Storage assets","U：灰底圖勿以白色塗圖號，留白印"],["D","Supabase Storage assets/backup/20261226","重畫5張，原圖備份於此"]]},
 {"t":"2026-12-25T19:00:00+08:00","a":"M","c":"-","i":[["D","client/oleqs_bank.py","patterns() 支援非數學科"],["D","docs/USING_THE_BANK.md","題型說明改為五科"],["X","web/public/index.html","U：隨機抽題「平均分配到各題型」僅數學，請開放五科"]]},
