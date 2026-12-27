@@ -20,8 +20,8 @@ REPO = Path(__file__).resolve().parent.parent
 DB = Path(os.environ.get("OLEQS_ORIG_DB") or REPO / "out/original_upload.db")   # 分批建置時可指定不同暫存檔
 PER_DOC = 100
 SUBJ = {"數學": "數學", "國文": "國文", "物理": "自然", "化學": "自然", "生物": "自然", "地科": "自然",
-        "歷史": "社會", "地理": "社會", "公民與社會": "社會"}
-CODE = {"數學": "ma", "國文": "zh", "物理": "ph", "化學": "ch", "生物": "bi", "地科": "es", "歷史": "hi", "地理": "ge", "公民與社會": "ci"}
+        "歷史": "社會", "地理": "社會", "公民與社會": "社會", "英語": "英語"}
+CODE = {"數學": "ma", "國文": "zh", "物理": "ph", "化學": "ch", "生物": "bi", "地科": "es", "歷史": "hi", "地理": "ge", "公民與社會": "ci", "英語": "en"}
 SEC = {"single": "單選題", "multiple": "多選題", "fill": "填充題", "calc": "計算題", "essay": "簡答題", "tf": "是非題", "matching": "配合題"}
 sys.path.insert(0, str(REPO / "scripts"))
 
@@ -50,8 +50,16 @@ def build(src: Path, suffix: str = "", status: str = "", flag: str = "") -> int:
         for (subj, book, grade, sem), qs in sorted(by.items()):
             qs.sort(key=lambda r: r["id"])
             slug = re.sub(r"[^0-9A-Za-z]", "", book) or str(int(hashlib.sha1(book.encode("utf-8")).hexdigest(), 16) % 10**6)  # 穩定雜湊：重跑卷號不變
-            for n, i in enumerate(range(0, len(qs), PER_DOC), 1):
-                chunk = qs[i:i + PER_DOC]
+            if subj == "英語":                        # 編號沒有補零：依數字排，題組（連號）才會相鄰
+                qs.sort(key=lambda r: (r["unit"], int(r["id"].rsplit("_", 1)[1])))
+            chunks, last = [[]], None
+            for r in qs:                              # 滿 100 題換一份；題組不拆到兩份
+                g = r.get("group_stem") or None
+                if len(chunks[-1]) >= PER_DOC and not (g and g == last):
+                    chunks.append([])
+                chunks[-1].append(r)
+                last = g
+            for n, chunk in enumerate(chunks, 1):
                 order = [t for t in SEC if any(r["type"] == t for r in chunk)]
                 sections = [{"ord": k + 1, "name": SEC[t], "count": sum(1 for r in chunk if r["type"] == t)} for k, t in enumerate(order)]
                 doc_id = f"doc_orig_{CODE[subj]}_{slug}_{suffix + '_' if suffix else ''}{n:03d}"

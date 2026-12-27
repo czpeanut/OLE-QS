@@ -16,7 +16,7 @@ REPO = Path(__file__).resolve().parent.parent
 OUT = REPO / "web/lib/data"
 DB = REPO / "out/senior_upload.db"
 SUBJ = {"數學": "數學", "國文": "國文", "物理": "自然", "化學": "自然", "生物": "自然", "地科": "自然",
-        "歷史": "社會", "地理": "社會", "公民與社會": "社會"}
+        "歷史": "社會", "地理": "社會", "公民與社會": "社會", "英語": "英語"}
 
 
 def main() -> int:

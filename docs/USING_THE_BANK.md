@@ -180,6 +180,10 @@ data/export/
 - 其他科是「科目或子科_版本_年級-學期_單元代號:題型代號」，例如 `英語_共用_7-1_B1-01:T01`：
   `bank.patterns(7, 1, "B1-01", subject="英語")`、`bank.patterns(8, 1, "5-5", subject="理化")`、
   `bank.patterns(7, 2, "5-2", subject="歷史", publisher="南一")`。英語用「共用」，自然各版本合併用「翰林」。
+- **高中**在另一份快照 `data/export_senior/`：`Bank("data/export_senior")`，欄位相同。題型的鍵是「單元代號:題型代號」，例如
+  `bank.patterns(11, 1, "EN-3-GRM", subject="英語")` → `EN-3-GRM:T13`（假設語氣）。
+  高中英語 21,885 題（英文1～英文5，高一上～高三上）是原創題：`origin == "AI原創"`、`status == "needs_review"`（待審題，`filter` 會列出）；
+  單元代號 `EN-<冊>-VOC／GRM／CLZ／RDG／TRN`＝詞彙、語法、綜合測驗、閱讀、翻譯。克漏字與閱讀每組 5 題，請整組出（`random` 已處理）。
 
 ## 題組（閱讀短文、共用圖）
 

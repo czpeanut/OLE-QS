@@ -8,6 +8,7 @@
 
 - 題目快照在 `data/export/`（`questions.jsonl.gz` 每行一題），跟著 repo 一起下來，不需要任何金鑰。
 - 取用模組 `client/oleqs_bank.py`（只用標準函式庫）：`Bank().filter(...)`、`Bank().random(n, ...)`、`Bank().image(file)`。
+- 高中題在 `data/export_senior/`（`Bank("data/export_senior")`），含高中英語原創題。
 - 附圖不在 repo 裡：需要網站通行碼 `OLEQS_SITE_CODE`（建議），或 Supabase 金鑰。
 - 題組（同一個 `group_id`）要整組一起出。
 
