@@ -8,6 +8,7 @@
 
 ```json
 [
+{"t":"2026-12-28T07:36:27Z","a":"M","c":"-","i":[["D","scripts/redraw/pitou_lang_1.py","埤頭英語國文45張已上傳、12張保留"],["D","docs/agent/PITOU_LANG_TEXT_FIXES.json","答案5題與店名修正(DB+快照)"],["D","-","埤頭全科附圖完成"],["T","-","其他學校錯圖與低質感圖"]]},
 {"t":"2026-12-28T07:06:24Z","a":"M","c":"-","i":[["D","scripts/redraw/pitou_geo_3.py","埤頭地理112學年273張已上傳"],["D","docs/agent/PITOU_GEO112_TEXT_FIXES.json","答案31題與題幹選項修正(DB+快照)"],["T","scripts/redraw/","埤頭英語42、國文15"]]},
 {"t":"2026-12-28T06:41:44Z","a":"M","c":"-","i":[["D","scripts/redraw/pitou_geo_1.py","埤頭地理111學年重繪144張已上傳"],["D","docs/agent/PITOU_GEO111_TEXT_FIXES.json","答案更正9題(DB+快照)"],["W","scripts/redraw/","埤頭地理112學年275張"]]},
 {"t":"2026-12-28T05:47:40Z","a":"M","c":"-","i":[["D","scripts/redraw/pitou_hist_1.py","埤頭歷史 117 圖重畫／清理"],["D","scripts/redraw/pitou_civ_1.py","埤頭公民 39 圖重畫／清理"],["D","scripts/geohist.py","臺灣／中國／歐洲／世界歷史底圖元件"],["D","docs/agent/PITOU_SOC_TEXT_FIXES.json","答案 22、題幹 2、選項 2 更正"],["D","scripts/apply_redraw.py","snapshot 模式：更正檔同步 data/export"],["T","-","埤頭 地理 484／英語 42／國文 15"]]},
