@@ -8,6 +8,7 @@
 
 ```json
 [
+{"t":"2026-12-28T12:11:51Z","a":"M","c":"-","i":[["W","docs/agent/FIGURE_EDGE_TRIM.json","圖緣殘字裁切 3287 張上傳中"],["D","scripts/redraw/edge_manual.py","殘字手動處理 84 張已上傳"],["W","scripts/figure_leak.py","鄰題文字全量辨識中"],["X","Supabase Storage assets","U：裁切期間勿覆寫國中附圖"]]},
 {"t":"2026-12-28T07:36:27Z","a":"M","c":"-","i":[["D","scripts/redraw/pitou_lang_1.py","埤頭英語國文45張已上傳、12張保留"],["D","docs/agent/PITOU_LANG_TEXT_FIXES.json","答案5題與店名修正(DB+快照)"],["D","-","埤頭全科附圖完成"],["T","-","其他學校錯圖與低質感圖"]]},
 {"t":"2026-12-28T07:06:24Z","a":"M","c":"-","i":[["D","scripts/redraw/pitou_geo_3.py","埤頭地理112學年273張已上傳"],["D","docs/agent/PITOU_GEO112_TEXT_FIXES.json","答案31題與題幹選項修正(DB+快照)"],["T","scripts/redraw/","埤頭英語42、國文15"]]},
 {"t":"2026-12-28T06:41:44Z","a":"M","c":"-","i":[["D","scripts/redraw/pitou_geo_1.py","埤頭地理111學年重繪144張已上傳"],["D","docs/agent/PITOU_GEO111_TEXT_FIXES.json","答案更正9題(DB+快照)"],["W","scripts/redraw/","埤頭地理112學年275張"]]},
