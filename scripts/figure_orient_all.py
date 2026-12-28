@@ -17,7 +17,7 @@ with open(p, "a", encoding="utf-8") as h:
         q = R / "out/redraw/png" / f; im = cv2.imread(str(q if q.is_file() else R / "out/figs" / f))
         if im is None: continue
         s = 544 / max(im.shape[:2]); im = cv2.resize(im, None, fx=s, fy=s, interpolation=cv2.INTER_AREA) if s < 1 else im
-        B, _ = o.text_detector(im); B = [] if B is None else B; wh = [(np.ptp(b[:, 0]), np.ptp(b[:, 1])) for b in np.asarray(B)] if len(B) else []; tall = sum(y > 1.6 * x for x, y in wh); wide = sum(x > 1.6 * y for x, y in wh); r = {"f": f, "tall": tall, "wide": wide}
+        B, _ = o.text_detector(im); B = [] if B is None else B; wh = [(np.ptp(b[:, 0]), np.ptp(b[:, 1])) for b in np.asarray(B)] if len(B) else []; tall = sum(y > 1.6 * x for x, y in wh); wide = sum(x > 1.6 * y for x, y in wh); r = {"f": f, "tall": int(tall), "wide": int(wide)}
         if tall > wide or (len(wh) >= 3 and tall >= wide):
             r["s"] = [score(im), score(cv2.rotate(im, cv2.ROTATE_90_COUNTERCLOCKWISE)), score(cv2.rotate(im, cv2.ROTATE_90_CLOCKWISE))]
         elif wide >= 2:
