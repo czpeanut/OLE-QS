@@ -934,7 +934,7 @@ function subjectChanged(){
   seg($("#f-sub"), [["", "全部"], ...subs.map(x => [x, x])], F.sub, v => { F.sub = v; loadUnits() });
   // 英語用跨版本主題；數學與自然各版本節次一致，版本只影響章節名稱
   $("#w-pub").hidden = F.subject === "英語" || senior();
-  $("#w-diff").hidden = !(F.subject === "數學" || (senior() && F.subject === "自然"));   // 評過難度：數學、高中自然
+  $("#w-diff").hidden = !(F.subject === "數學" || (senior() && ["自然", "英語"].includes(F.subject)));   // 評過難度：數學、高中自然
   if ($("#w-diff").hidden && F.diff) { F.diff = ""; seg($("#f-diff"), DIFF_OPTS, "", v => { F.diff = v; search(0) }) }
   loadUnits();
 }
@@ -947,8 +947,8 @@ async function loadUnits(){
   $("#units").innerHTML = '<div class="unit-skel"></div>'.repeat(6);
   UNITS = await (await api("/api/units?" + qs)).json();
   F.units.clear(); F.patterns.clear();
-  $("#units-title").textContent = F.subject === "英語" ? "文法主題" : senior() ? "章節・標準單元" : `章節・${F.pub}版`;
-  $("#u-note").textContent = F.subject === "英語" ? "跨版本主題" : senior() ? "高中各版本對齊成標準單元；列出這學期考過的單元" : TAX.merged.includes(F.subject) ? "三版本節次對齊，題數合併計算" : "";
+  $("#units-title").textContent = senior() ? "章節・標準單元" : F.subject === "英語" ? "文法主題" : `章節・${F.pub}版`;
+  $("#u-note").textContent = senior() ? F.subject === "英語" ? "各冊依詞彙、語法、綜合測驗、閱讀、翻譯分單元" : "高中各版本對齊成標準單元；列出這學期考過的單元" : TAX.merged.includes(F.subject) ? "三版本節次對齊，題數合併計算" : "";
   renderUnits(true); search(0);
 }
 function renderUnits(animate = false){

@@ -107,7 +107,7 @@ class Bank:
 
         unit_codes：單元代號，例如數學 "1-1"、英語主題 "B1-03"；國文、社會的代號各版本不同，請同時給 publisher。
         difficulty：1–5 的數字，或 "易"、"中"、"難"、"挑戰"。
-        patterns：數學題型鍵，例如 "7-1_1-1:T07"。
+        patterns：題型鍵，數學 "7-1_1-1:T07"，其他科 "英語_共用_7-1_B1-01:T01"（用 bank.patterns() 查）。
         """
         units = set(unit_codes or [])
         typ, fmt, pat = set(types or []), set(formats or []), set(patterns or [])
@@ -193,6 +193,11 @@ class Bank:
         """某冊的單元表：[{code, title, chapter, subject}]。英語回傳跨版本文法主題，再加第1～3次段考
         （字彙、片語、閱讀等非文法題依原卷段考次分在 E1～E3）。"""
         cur = json.loads((self.dir / "taxonomy" / "curriculum.json").read_text(encoding="utf-8"))
+        if "senior" in cur:      # 高中快照：標準單元，只列這學期有題目的
+            have = {(q["unit"] or {}).get("code") for q in self.questions if q["grade"] == grade and q["semester"] == semester
+                    and q["subject"] == subject and q["status"] not in ("rejected", "held")}
+            return [{"code": str(u["code"]), "title": u["title"], "chapter": b["book"] + (f"｜{u['chapter_title']}" if u.get("chapter_title") not in (None, b["book"]) else ""), "subject": s}
+                    for s, books in cur["senior"].items() if not sub_subject or s == sub_subject for b in books for u in b["units"] if str(u["code"]) in have]
         if subject == "英語":
             return [{"code": t["id"], "title": t["title"], "chapter": t.get("group"), "subject": "英語"}
                     for t in cur["english"]
@@ -209,10 +214,22 @@ class Bank:
                             "subject": s or subject})
         return out
 
-    def patterns(self, grade: int, semester: int, unit_code: str) -> list[dict]:
-        """數學題型目錄：[{key, code, name, desc, n}]。"""
+    def patterns(self, grade: int, semester: int, unit_code: str, subject: str = "數學", publisher: str | None = None) -> list[dict]:
+        """題型目錄：[{key, code, name, desc, n}]。
+        subject：數學（預設）、英語、國文，或子科 生物／理化／地科／歷史／地理／公民；publisher 只有國文與社會子科要給（預設翰林）。"""
+        senior = self.dir / "taxonomy" / "patterns.json"      # 高中快照（data/export_senior）：鍵就是單元代號
+        if senior.is_file():
+            p = json.loads(senior.read_text(encoding="utf-8"))
+            n = {}
+            for q in self.questions:
+                if (q["unit"] or {}).get("code") == unit_code and q["pattern"] and q["status"] not in ("rejected", "held"):
+                    n[q["pattern"]["key"]] = n.get(q["pattern"]["key"], 0) + 1
+            return [{"key": f"{unit_code}:{t['code']}", **t, "n": n.get(f"{unit_code}:{t['code']}", 0)} for t in p.get(unit_code, {}).get("types", [])]
         p = json.loads((self.dir / "taxonomy" / "math_patterns.json").read_text(encoding="utf-8"))
         k = f"{grade}-{semester}_{unit_code}"
+        if subject != "數學":
+            pub = "共用" if subject == "英語" or unit_code == "綜合" else "翰林" if subject in ("生物", "理化", "地科") else publisher or "翰林"
+            k = f"{subject}_{pub}_{k}"
         return [{"key": f"{k}:{t['code']}", **t} for t in p.get(k, {}).get("types", [])]
 
     # ── 附圖 ──

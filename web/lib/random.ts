@@ -2,6 +2,7 @@
 // - 題組整組一起抽（parent_id 指向題組第一題，由 scripts/build_sort_keys.py 寫入）
 // - 可平均分配到各題型（數學）或各單元，也可指定易／中／難的比例
 // - 抽出的題目依選題頁的順序排列（sort_key）
+import { db } from "./supabase";
 import { byIds, COPYRIGHT_BLOCKED, filtered, type Filters, type Q } from "./questions";
 
 type F = Omit<Filters, "limit" | "offset">;
@@ -16,6 +17,7 @@ const levelOf = (d: number | null) => (d == null ? -1 : d <= 1 ? 0 : d === 2 ? 1
 
 const BASE = "id,parent_id,difficulty,unit_subject,unit_code,sort_key,document!document_id!inner(subject,grade,semester,academic_year_roc),ptag:tag!question_id(axis,value)";
 const MAX_POOL = 30000;
+const MAX_WHOLE = 12000;
 
 // eslint-disable-next-line
 type Row = Record<string, any>;
@@ -26,8 +28,39 @@ function shuffle<T>(a: T[]): T[] {
   return a;
 }
 
+// 沒選單元（整冊）時資料庫要掃整張題目表才能排序，會逾時：先列出符合的卷，再以卷號分批抓；卷先洗牌，超過上限時仍是隨機取樣
+async function byDocuments(f: F): Promise<Row[]> {
+  const ids: string[] = [];
+  for (let from = 0; ; from += 1000) {
+    let d = db().from("document").select("id").order("id").range(from, from + 999);
+    if (f.subject) d = d.eq("subject", f.subject);
+    if (f.grade) d = d.eq("grade", f.grade);
+    if (f.semester) d = d.eq("semester", f.semester);
+    if (f.year) d = d.eq("academic_year_roc", f.year);
+    const { data, error } = await d;
+    if (error) throw new Error(error.message);
+    ids.push(...(data ?? []).map((x) => x.id as string));
+    if ((data ?? []).length < 1000) break;
+  }
+  shuffle(ids);
+  const chunks: string[][] = [];
+  for (let i = 0; i < ids.length; i += 20) chunks.push(ids.slice(i, i + 20));
+  const out: Row[] = [];
+  const read = async (c: string[]) => {
+    for (let from = 0; ; from += 1000) {
+      const p = await filtered(f, BASE).in("document_id", c).order("id").range(from, from + 999);
+      if (p.error) throw new Error(p.error.message);
+      out.push(...(p.data ?? []));
+      if ((p.data ?? []).length < 1000) return;
+    }
+  };
+  for (let i = 0; i < chunks.length && out.length < MAX_WHOLE; i += 8) await Promise.all(chunks.slice(i, i + 8).map(read));
+  return out.filter((r) => !COPYRIGHT_BLOCKED.has(r.id));
+}
+
 // 先查總數，再分頁同時抓（Supabase 每次最多回 1000 列）
 async function candidates(f: F): Promise<Row[]> {
+  if (!f.units?.length && !f.patterns?.length && f.subject && f.grade && f.semester) return byDocuments(f);
   const head = await filtered(f, BASE, true).order("id").range(0, 999);
   if (head.error) throw new Error(head.error.message);
   const total = Math.min(head.count ?? 0, MAX_POOL);

@@ -63,6 +63,36 @@ def overlay(recs: list[dict]) -> int:
     return n
 
 
+def originals(prefix: str = "doc_orig_en_") -> tuple[list[dict], list[dict]]:
+    """原創題（目前只有高中英語：國中快照與歷屆卷都沒有這一科）從線上讀；status 照線上（needs_review＝待審題）。"""
+    import re, sys
+    from concurrent.futures import ThreadPoolExecutor
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    from junior_review_tool import rows
+    docs = {d["id"]: d for d in rows("document", "id,title,school,exam_name,academic_year_roc,semester,exam_seq,grade,subject,sub_subject,scope_note", {"id": f"like.{prefix}*"})}
+    names = {}
+    for f in (ROOT / "data/curriculum/senior_patterns/英語").glob("*.yaml"):
+        c = yaml.safe_load(f.read_text(encoding="utf-8")); names.update({f"{c['unit']['code']}:{t['code']}": t["name"] for t in c["types"]})
+
+    def one(d):
+        qs = rows("question", "id,document_id,section_ord,number,type,stem_md,group_stem,answer,answer_status,answer_source,explanation_md,difficulty,parent_id,unit_code,unit_title,unit_chapter,status,sort_key", {"document_id": f"eq.{d}"})
+        f = {"question_id": "in.(" + ",".join(q["id"] for q in qs) + ")"}; op, pat = {}, {}
+        for o in rows("option", "id,question_id,label,content_md,ord", f): op.setdefault(o["question_id"], []).append(o)
+        for t in rows("tag", "id,question_id,value", {**f, "axis": "eq.pattern"}): pat[t["question_id"]] = t["value"]
+        return [{"id": q["id"], "paper_id": d, "level": "senior", "origin": "AI原創", "subject": docs[d]["subject"], "sub_subject": None, "course": docs[d]["scope_note"],
+                 "grade": docs[d]["grade"], "semester": docs[d]["semester"], "exam_seq": None, "year": docs[d]["academic_year_roc"], "school": docs[d]["school"], "city": "原創", "school_short": "原創",
+                 "section": q["section_ord"], "section_name": "單選題", "number": q["number"], "type": q["type"], "format": FORMAT.get(q["type"]), "stem": q["stem_md"], "group_stem": q["group_stem"], "group_id": q["parent_id"],
+                 "options": [{"label": o["label"], "text": o["content_md"] or "", "image": None} for o in sorted(op.get(q["id"], []), key=lambda o: o["ord"] or 0)],
+                 "answer": q["answer"], "answer_status": q["answer_status"], "answer_source": q["answer_source"], "explanation": q["explanation_md"], "score": None, "difficulty": q["difficulty"],
+                 "unit": {"publisher": "標準", "subject": "英語", "code": q["unit_code"], "title": q["unit_title"], "chapter": None, "book": q["unit_chapter"]},
+                 "pattern": {"key": pat[q["id"]], "name": names.get(pat[q["id"]])} if q["id"] in pat else None, "textbook_tags": [], "images": [], "shared_images": [], "shared_text": None,
+                 "sort_key": q["sort_key"], "status": q["status"], "corrected": None, "page": 1, "label_note": None, "fixed": False, "fix_note": None} for q in qs]
+    with ThreadPoolExecutor(8) as ex:
+        recs = [r for L in ex.map(one, sorted(docs)) for r in L]
+    papers = [{**d, "level": "senior", "course": d["scope_note"], "publisher": None, "page_count": None, "total_score": None, "sections": [{"ord": 1, "name": "單選題", "type": None, "per_item_score": None, "declared_count": None}]} for d in docs.values()]
+    return recs, sorted(papers, key=lambda d: d["id"])
+
+
 def main() -> int:
     OUT.mkdir(parents=True, exist_ok=True)
     nu = nlive = 0
@@ -123,6 +153,11 @@ def main() -> int:
                 nu += bool(u)
         if (ROOT / ".env.local").is_file():
             nlive = overlay(recs)
+            orig, opapers = originals()
+            recs += orig
+            nu += sum(bool(r["unit"]) for r in orig)
+            for d in opapers:
+                fp.write(json.dumps(d, ensure_ascii=False) + "\n")
         for rec in recs:
             fq.write(json.dumps(rec, ensure_ascii=False) + "\n")
     nq = len(recs)
@@ -144,7 +179,7 @@ def main() -> int:
         "schema_version": 1, "level": "senior", "exported_at": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
         "source": "data/high_school/bank（第三輪萃取＋人工校對＋逐題分章節）＋Supabase 現值",
         "questions": nq, "papers": papers, "questions_usable": nq - nheld - nrej, "questions_held": nheld,
-        "questions_rejected": nrej, "questions_from_live": nlive, "questions_with_unit": nu, "images": nimg,
+        "questions_rejected": nrej, "questions_from_live": nlive, "questions_original": sum(r.get("origin") == "AI原創" for r in recs), "questions_with_unit": nu, "images": nimg,
     }, ensure_ascii=False, indent=1))
     print(f"{papers} 卷、{nq:,} 題（有單元 {nu:,}）、附圖 {nimg:,} → {OUT}")
     return 0
