@@ -2,6 +2,7 @@
 """重畫附圖上站：備份原圖 → 覆蓋 → 驗證；另可套用答案／題幹更正。
 
   python scripts/apply_redraw.py figures <模組名…>       # scripts/redraw/<模組>.py 的 DONE 清單
+  python scripts/apply_redraw.py snapshot <更正.json…>   # 同步 data/export 快照
   python scripts/apply_redraw.py text <更正.json> [--apply]   # [{id, answer?, stem?:[舊,新], option?:{標號:[舊,新]}, why}]
 備份：assets bucket 的 backup/20261227/<原儲存鍵>（已有就不覆寫，保住最初的原圖）。
 """
@@ -68,6 +69,26 @@ def text(path, apply):
             if apply and a in o["content_md"]: req("PATCH", "/rest/v1/option", {"content_md": o["content_md"].replace(a, b)}, f)
 
 
+
+def snapshot(paths):
+    """把更正檔套到 data/export/questions.jsonl.gz（逐行改，其餘位元不動）"""
+    import gzip
+    X = {x["id"]: x for p in paths for x in json.loads(Path(p).read_text())}; f = REPO / "data/export/questions.jsonl.gz"; out = []; n = 0; dump = lambda d: json.dumps(d, ensure_ascii=False, separators=(",", ":")) + "\n"
+    for l in gzip.open(f, "rt", encoding="utf-8"):
+        i = l.find('"id":"'); q = l[i + 6:l.index('"', i + 6)]
+        if q in X:
+            d, x = json.loads(l), X[q]; assert dump(d) == l, "格式不符"; n += 1
+            if "answer" in x: d.update(answer=x["answer"], answer_grade="C", answer_source="agent_fix")
+            if "stem" in x: d["stem"] = d["stem"].replace(*x["stem"])
+            for o in d["options"]:
+                if o["label"] in x.get("option", {}): o["text"] = o["text"].replace(*x["option"][o["label"]])
+            l = dump(d)
+        out.append(l)
+    with open(f, "wb") as h, gzip.GzipFile(fileobj=h, mode="wb", mtime=0, filename="") as g: g.write("".join(out).encode())
+    print("快照更新", n, "／", len(X), "總題數", len(out))
+
+
 if __name__ == "__main__":
     if sys.argv[1] == "figures": figures(sys.argv[2:])
+    elif sys.argv[1] == "snapshot": snapshot(sys.argv[2:])
     else: text(sys.argv[2], "--apply" in sys.argv)

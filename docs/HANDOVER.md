@@ -8,6 +8,7 @@
 
 ```json
 [
+{"t":"2026-12-28T05:47:40Z","a":"M","c":"-","i":[["D","scripts/redraw/pitou_hist_1.py","埤頭歷史 117 圖重畫／清理"],["D","scripts/redraw/pitou_civ_1.py","埤頭公民 39 圖重畫／清理"],["D","scripts/geohist.py","臺灣／中國／歐洲／世界歷史底圖元件"],["D","docs/agent/PITOU_SOC_TEXT_FIXES.json","答案 22、題幹 2、選項 2 更正"],["D","scripts/apply_redraw.py","snapshot 模式：更正檔同步 data/export"],["T","-","埤頭 地理 484／英語 42／國文 15"]]},
 {"t":"2026-12-28T01:32:36Z","a":"M","c":"-","i":[["D","scripts/redraw/pitou_earth_1.py","埤頭地科＋未分科 53 圖重畫"],["D","scripts/redraw/pitou_bio_1.py","埤頭生物 90 圖重畫／清理"],["D","scripts/geodraw.py","海岸線／縣市／板塊／天氣圖繪圖元件"],["D","docs/agent/PITOU_BIO_TEXT_FIXES.json","答案 11、題幹 1、選項 1 更正（含地科檔）"],["T","-","埤頭 歷史 133／公民 41／英語 42／國文 15／地理 484"]]},
 {"t":"2026-12-28T17:00","a":"M","c":"-","i":[["D","scripts/build_senior_english.py","高中英語原創 21885 題上線 needs_review＋待審題"],["D","data/curriculum/senior.yaml","英語 25 單元、題型 105 種 senior_patterns/英語"],["D","data/export_senior/","快照加入高中英語 共 69753 題"],["D","web/lib/random.ts","整冊隨機逾時修正（全科）"],["D","web/public/index.html","高中英語單元標題與難度篩選"],["T","docs/agent/SENIOR_EN_HOLD.json","雙解、重複、誤剔 15 題待改 #1"],["Q","-","英文6 有無後續交付 #2"]]},
 {"t":"2026-12-27T09:00","a":"M","c":"-","i":[["D","scripts/redraw/","埤頭理化附圖向量重畫 241 張上線"],["D","scripts/labdraw.py","實驗器材／電路／函數圖元件庫"],["D","docs/agent/PITOU_CHEM_TEXT_FIXES.json","答案更正 15 題、題幹 2 題"],["D","-","豆漿圖改掛 112 埤頭 g9s2e2_s1_16"],["T","-","埤頭地理、歷史、生物等錯圖重畫"],["T","-","圖號文字改「如圖」"]]},
