@@ -8,6 +8,7 @@
 
 ```json
 [
+{"t":"2026-12-28T17:28Z","a":"M","c":"-","i":[["D","scripts/normalize_figure_label.py","漏網圖號改如圖／附圖 1,526 題"],["X","docs/agent/FIGURE_LABEL_TEXT.json","多圖號題保留編號"]]},
 {"t":"2026-12-28T17:21Z","a":"M","c":"-","i":[["D","scripts/redraw/rotate_1.py","34 卷橫放附圖轉正裁切 158 張"],["D","scripts/redraw/rotate_2.py","同批截壞附圖重畫 66 張"],["D","docs/agent/ROTATE_TEXT_FIXES_1.json","轉正後更正答案與題文 32 題"],["D","docs/agent/LATEX_ESCAPE_FIXES.json","反斜線遺失算式還原 5 題（含高中 1）"],["W","scripts/figure_orient_all.py","其餘附圖方向掃描 39k/50k"]]},
 {"t":"2026-12-28T14:07:22Z","a":"M","c":"-","i":[["D","web/lib/assets.ts","排版改依PNG解析度換算印刷尺寸"],["D","scripts/tag_png_dpi.py","重畫圖1302張補363dpi標記"],["W","scripts/figure_clean.py","低質感圖清理成品約2萬張待上傳"],["B","web/lib/assets.ts","尺寸修正上線後才可上傳成品"],["X","Supabase Storage assets","U：覆寫附圖須保留pHYs"]]},
 {"t":"2026-12-28T13:11:02Z","a":"M","c":"-","i":[["D","docs/agent/FIGURE_EDGE_TRIM.json","圖緣殘字裁切 3287 張已上傳"],["D","docs/agent/FIGURE_LINE_TRIM.json","整行題文裁切 498 張已上傳"],["D","scripts/redraw/broken_1.py","整張截錯重畫重截 62 張"],["D","docs/agent/OTHER_FIG_TEXT_FIXES_1.json","答案 3 題、題幹 1 題"],["D","docs/agent/ROLLBACK_ASSET_30614.json","無關附圖撤 1 張"],["X","Supabase Storage assets","裁切完成，U 可恢復覆寫"],["T","-","其他學校低質感圖"]]},

@@ -5,12 +5,12 @@
 """
 import collections, gzip, json, re, sys
 from pathlib import Path
-R = Path(__file__).resolve().parent.parent; OUT = R / "docs/agent/FIGURE_LABEL_TEXT.json"; sys.path[:0] = [str(R), str(R / "scripts")]
+R = Path(__file__).resolve().parent.parent; OUT = R / ("docs/agent/FIGURE_LABEL_TEXT_2.json" if "--second" in sys.argv else "docs/agent/FIGURE_LABEL_TEXT.json"); sys.path[:0] = [str(R), str(R / "scripts")]
 ZH = "[一二三四五六七八九十]{1,3}"; NUM = rf"(?:[0-9０-９]{{1,2}}(?:[-－][0-9]{{1,2}})?|{ZH})"; OB, CB = r"[（(【\[〔]", r"[）)】\]〕]"; PRE = "[附右左上下]"
 POS = r"(?:[右左上下][列方側面邊]?|附|如[右下上附左])"; VERB = set("於是到指請將據考與問關成響製察看了入有斷認對則在從由依照為及和按且用示的以見閱覽讀觀參若當後中該應請此若個得出來自比附右左上下合過即屬近述通善下列說呈回述論知")
 LAB = re.compile(rf"(?P<a>{POS}?圖\s*)?(?P<o>{OB})\s*{PRE}?圖\s*(?P<ib>{OB})?\s*(?P<n1>{NUM})\s*(?(ib){CB}\s*){CB}"   # 【圖一】、右圖（圖一）
                  rf"|(?P<c>[\u4e00-\u9fff]?)圖\s*{OB}\s*(?P<n2>{NUM})\s*{CB}"                        # 右圖(五)、地圖(五)
-                 rf"|(?P<q>{PRE}?)(?<=[\s，。、：；？！「」（）(),.:;?如附右左上下由從據依於在看照考與和見將以按且則是▲*])圖\s*(?P<n3>{NUM})(?![0-9０-９一二三四五六七八九十])(?!\s*[年月日張個種幅倍次組等類格題級條維步角邊%．.])"  # 圖五
+                 rf"|(?P<q>{PRE}?)(?<=[\s，。、：；？！「」（）(),.:;?如附右左上下由從據依於在看照考與和見將以按且則是▲*])圖\s*(?P<n3>{NUM})(?![0-9０-９一二三四五六七八九十])(?!\s*[年月日張個種幅倍次組等類格題級條維步角邊致樣般起些直%．.])"  # 圖五
                  rf"|(?m:^)圖\s*(?P<n4>{NUM})(?=[是為中的、，])")
 ANY = re.compile(rf"圖\s*{OB}?\s*(?:{NUM}|[A-Za-zＡ-Ｚ])")
 num = lambda m: next(v for v in (m["n1"], m["n2"], m["n3"], m["n4"]) if v)
@@ -22,7 +22,8 @@ def fix(t):
     def sub(m):
         b = t[:m.start()]; z = t[m.end():].lstrip()[:1]; e = b.rstrip()[-1:]
         if m["n1"]:
-            if m["a"]: return "\1"
+            if m["a"]: return "圖" if m["a"].strip() == "圖" and "\u4e00" <= e <= "\u9fff" and e not in VERB and e != "如" else "\1"
+            if e == "附" and m["o"] in "（(": return "\1"
             if m["o"] in "（(": return "\1" if e in ("如", "依", "據", "由", "於", "在") else "" if e == "圖" else "（附圖）"
             if e == "如": return "\1"
             return "（附圖）" if "\u4e00" <= e <= "\u9fff" and e not in VERB and z in "。，？、）；" else "\1"
@@ -39,6 +40,29 @@ def fix(t):
 
 def rows_():
     for l in gzip.open(R / "data/export/questions.jsonl.gz", "rt", encoding="utf-8"): yield json.loads(l)
+
+
+def plan2():
+    """第二輪：題組或帶選項圖者逐題看。圖號只在本題出現、本題只有一張題幹圖、題組共用文字與共用圖都沒有圖號"""
+    G = collections.defaultdict(list)
+    for q in rows_(): G[q["group_id"] or q["id"]].append(q)
+    P, C = [], collections.Counter()
+    for L in G.values():
+        N = {}
+        for q in L:
+            T = [("stem", q["stem"] or "")] + [(o["label"], o["text"] or "") for o in q["options"]]; N[q["id"]] = (T, {num(m) for _, t in T for m in LAB.finditer(t)})
+        shared = any(q["shared_images"] for q in L) or any(LAB.search(q["group_stem"] or "") for q in L)
+        for q in L:
+            T, ids = N[q["id"]]
+            if not ids: continue
+            main = [x for x in q["images"] if x.get("label") is None]
+            if len(ids) > 1 or len(main) != 1: C["多圖號或圖數不符"] += 1; continue
+            if shared: C["共用圖"] += 1; continue
+            if any(ids & v[1] for k, v in N.items() if k != q["id"]): C["他題引用"] += 1; continue
+            new = [(f, t, fix(t)) for f, t in T if LAB.search(t)]
+            if any(ANY.search(n) for *_, n in new): C["仍有圖號"] += 1; continue
+            C["可改"] += 1; P += [dict(id=q["id"], f=f, old=t, new=n) for f, t, n in new if n != t]
+    OUT.write_text(json.dumps(P, ensure_ascii=False, indent=0) + "\n", encoding="utf-8"); print(C, len(P), "欄位")
 
 
 def plan():
@@ -59,7 +83,7 @@ def plan():
 
 
 if __name__ == "__main__":
-    if sys.argv[1] == "plan": plan()
+    if sys.argv[1] == "plan": plan2() if "--second" in sys.argv else plan()
     if sys.argv[1] == "apply":
         import concurrent.futures as cf, threading
         from junior_apply_review import req
