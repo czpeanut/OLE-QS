@@ -184,7 +184,7 @@ def render(files):
     for _, o in J:
         im = Image.open(o).convert("RGB"); a = np.asarray(im).min(axis=2) < 245; ys, xs = np.where(a)
         if len(xs): im = im.crop((max(0, xs.min() - 30), max(0, ys.min() - 30), min(im.width, xs.max() + 31), min(im.height, ys.max() + 31)))
-        im.save(o, optimize=True)
+        im.save(o, optimize=True, dpi=(363, 363))   # 每單位 3 px、印成 0.21 mm：字級約 9.6 pt；網站依此換算印刷大小
 
 
 def raw(file, w, h, body): save_svg(file, f'<svg xmlns="http://www.w3.org/2000/svg" width="{w + 160}" height="{h + 120}" viewBox="-80 -60 {w + 160} {h + 120}"><style>{CSS}</style><defs>{HATCH}<marker id="a" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0L10,4L0,8z" fill="#111"/></marker></defs>{body}</svg>')
