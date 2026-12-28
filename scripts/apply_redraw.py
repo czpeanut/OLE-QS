@@ -2,7 +2,7 @@
 """重畫附圖上站：備份原圖 → 覆蓋 → 驗證；另可套用答案／題幹更正。
 
   python scripts/apply_redraw.py figures <模組名…>       # scripts/redraw/<模組>.py 的 DONE 清單
-  python scripts/apply_redraw.py text <更正.json> [--apply]   # [{id, answer?, stem?:[舊,新], why}]
+  python scripts/apply_redraw.py text <更正.json> [--apply]   # [{id, answer?, stem?:[舊,新], option?:{標號:[舊,新]}, why}]
 備份：assets bucket 的 backup/20261227/<原儲存鍵>（已有就不覆寫，保住最初的原圖）。
 """
 import concurrent.futures as cf, hashlib, importlib, json, sys, time
@@ -63,6 +63,9 @@ def text(path, apply):
         if "stem" in x and x["stem"][0] in r["stem_md"]: p["stem_md"] = r["stem_md"].replace(*x["stem"]); p.setdefault("review_note", ((r["review_note"] or "") + "｜" + x["why"]).strip("｜"))
         print(x["id"], r["answer"], r["answer_status"], r["answer_source"], "→", {k: v for k, v in p.items() if k != "review_note"})
         if apply and p: req("PATCH", "/rest/v1/question", p, {"id": f"eq.{x['id']}"})
+        for lab, (a, b) in x.get("option", {}).items():   # {"B": [舊, 新]}
+            f = {"question_id": f"eq.{x['id']}", "label": f"eq.{lab}"}; o = retry(lambda: requests.get(f"{B}/rest/v1/option", headers=H, params={**f, "select": "content_md"}, timeout=60)).json()[0]; print("  選項", lab, o["content_md"], "→", b)
+            if apply and a in o["content_md"]: req("PATCH", "/rest/v1/option", {"content_md": o["content_md"].replace(a, b)}, f)
 
 
 if __name__ == "__main__":
