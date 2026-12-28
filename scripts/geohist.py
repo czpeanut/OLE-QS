@@ -59,3 +59,43 @@ def globe(r=130, lon0=115, lat0=2, shade=(), dark="#555"):
             if any(z > 0 for *_, z in t): s += ringp([(x, y) for x, y, _ in t], dark if n in shade else LAND, .6, "#fff" if n in shade else "#888")
     return s + g + circ(r + 5, r + 5, r)
 def card(lines, w=300, size=19, lh=30, pad=18, align="start", fill="#fff", rx=4): h = 2 * pad + lh * (len(lines) - 1) + size; return rect(0, 0, w, h, fill, rx) + "".join(tx(pad if align == "start" else w / 2, pad + size / 2 + i * lh, t, "t", size, align) for i, t in enumerate(lines)), h
+# ---- 地理題共用 ----
+def climate(T, P, cap="", t0=-40, t1=40, W=230, H_=215, rain="降水量", avg=True):
+    """氣候圖 (svg)：T 月均溫、P 月降水量；右軸每 10℃ 對應 50mm"""
+    L, B = 40, 20 + H_; n = (t1 - t0) // 10; yT, yP = lambda v: B - (v - t0) / (t1 - t0) * H_, lambda v: B - v / (n * 50) * H_; u = W / 12
+    s = "".join((line((L, yT(t0 + 10 * i)), (L + 4, yT(t0 + 10 * i))) + line((L + W, yT(t0 + 10 * i)), (L + W - 4, yT(t0 + 10 * i))) + tx(L - 5, R(yT(t0 + 10 * i)), str(t0 + 10 * i).replace("-", "−"), "n", 14, "end") + tx(L + W + 5, R(yT(t0 + 10 * i)), 50 * i, "n", 14, "start")) for i in range(n + 1))
+    s += "".join(rect(R(L + u * i + 1.5), R(yP(p)), R(u - 3), R(p / (n * 50) * H_), "#aaa") if p > 0 else "" for i, p in enumerate(P)) + "".join(tx(R(L + u * (i + .5)), B + 13, i + 1, "n", 13) for i in range(12)) + tx(L + W + 12, B + 13, "月", "t", 13)
+    q = [(L + u * (i + .5), yT(t)) for i, t in enumerate(T)]; s += path(smooth(q), w=2.2) + rect(L, 20, W, H_)
+    s += tx(L - 34, 4, "氣溫(℃)", "t", 14, "start") + tx(L + W + 36, 4, rain + "(mm)", "t", 14, "end")
+    if avg: a, b = sum(T) / 12, sum(P); s += halo(L + 8, 34, f"年均溫 {a:.1f}℃".replace("-", "−"), "t", 13, "start") + halo(L + W - 8, 34, f"年降水量 {b:,.0f}mm", "t", 13, "end")
+    return s
+TG = {n: g for g, L in enumerate((("台北市", "新北市", "基隆市", "宜蘭縣", "桃園市", "新竹縣", "新竹市"), ("苗栗縣", "台中市", "彰化縣", "南投縣", "雲林縣"), ("嘉義縣", "嘉義市", "台南市", "高雄市", "屏東縣", "澎湖縣"), ("花蓮縣", "台東縣"))) for n in L}
+def twg(X, grp=TG, gray=("#dcdcdc", "#f4f4f4", "#cccccc", "#ebebeb"), skip=("金門縣", "連江縣")):
+    """臺灣分區圖：同組縣市不畫內界"""
+    s = ""; ok = lambda q: q[0][0] < 122.2 and q[0][1] < 25.6
+    for g in sorted(set(grp.values())):
+        for w, c in ((2.6, "#444"), (.9, gray[g])):
+            for n, rr in geo("taiwan").items():
+                if grp.get(n) == g and n not in skip: s += "".join(ringp([X(*c_) for c_ in q], gray[g] if w < 1 else "none", w, c) for q in rr if ok(q))
+    return s
+def afmap(W, lo, la, body=None, borders=False, fill="#dcdcdc", hi={}, rivers=()):
+    """非洲／西亞：W 寬；hi {國名: 色}"""
+    k = W / (lo[1] - lo[0]); X = lambda a, b: ((a - lo[0]) * k, (la[1] - b) * k * 1.03); H = round(X(0, la[0])[1]); D = geo("hist"); s = f'<rect width="{W}" height="{H}" fill="#fff"/>'
+    for w, c in ((2, "#444"), (.4, fill)): s += "".join(ringp([X(*p) for p in q], fill, w, c) for q in D["africa"] + (D["west"] if la[1] > 38 or lo[1] > 58 else []))
+    s += "".join(ringp([X(*p) for p in q], "#fff", .9) for q in D["caspian"])
+    if borders or hi:
+        for n, rr in D["cty"].items():
+            if borders or n in hi: s += "".join(ringp([X(*p) for p in q], hi.get(n, "none"), .8, "#777") for q in rr)
+    s += riv(X, rivers) + (body(X) if body else ""); return clip(s, 0, 0, W, H) + rect(0, 0, W, H), X, H
+def popyr(L, R_, W=230, h=8, k=None):
+    """人口金字塔：由下(0歲)往上每 5 歲一組"""
+    m = max(L + R_); k = (W / 2 - 14) / m; n = len(L); B = n * h + 10; s = ""
+    for i, (a, b) in enumerate(zip(L, R_)): y = B - (i + 1) * h; s += rect(R(W / 2 - 13 - a * k), y, R(a * k), h - 1.5, "#8c8c8c", 0, "th") + rect(W / 2 + 13, y, R(b * k), h - 1.5, "#cfcfcf", 0, "th") + (tx(W / 2, y + h / 2, i * 5, "n", 11) if i % 2 == 0 else "")
+    return s + line((0, B), (W, B)) + tx(W / 2 - 60, -6, "男", "t", 14) + tx(W / 2 + 60, -6, "女", "t", 14) + tx(W / 2, -6, "年齡", "t", 12), B
+def contour(rings, labs, box=None, shade=None):
+    """等高線：rings [點列…]（外→內）；labs [(x,y,文字)]；shade 各層灰階"""
+    s = "".join(cur(*q, closed=True, fill=(shade[i] if shade else "none")) for i, q in enumerate(rings)) + "".join(halo(x, y, t, "n", 15) for x, y, t in labs)
+    return s + (rect(*box) if box else "")
+def blob(cx, cy, rx, ry, wob, seed=1, n=12):
+    import random; g = random.Random(seed); w = [1 + g.uniform(-wob, wob) for _ in range(n)]
+    return lambda k, dx=0, dy=0: [(cx + dx + rx * k * w[i] * math.cos(2 * math.pi * i / n), cy + dy + ry * k * w[i] * math.sin(2 * math.pi * i / n)) for i in range(n)]
