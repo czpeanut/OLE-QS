@@ -10,7 +10,7 @@ def cring(x, y, t, r=15): return circ(x, y, r, "#fff") + tx(R(x), R(y), t, "t", 
 def tw(W=250, H=350, k=88, lon0=119.35, lat0=25.55, fill="#dedede", border=True, body="", counties=False, frame=True):
     """臺灣地圖；回傳 (svg, X)。counties False 只畫外形"""
     X = flat(lon0, lat0, k); s = ""
-    L = [(n, ring) for n, rr in geo("taiwan").items() if n not in ("金門縣", "連江縣") for ring in rr if ring[0][0] < 122.2 and ring[0][1] < 25.6]
+    L = [(n, ring) for n, rr in sorted(geo("taiwan").items(), key=lambda q: q[0] in ("台北市", "嘉義市", "基隆市", "新竹市")) if n not in ("金門縣", "連江縣") for ring in rr if ring[0][0] < 122.2 and ring[0][1] < 25.6]
     if counties: s = "".join(ringp([X(*c) for c in r_], fill(n) if callable(fill) else fill, .8, "#777") for n, r_ in L)
     else: s = "".join(ringp([X(*c) for c in r_], fill, 3.4, "#333") for n, r_ in L) + "".join(ringp([X(*c) for c in r_], fill, .9, fill) for n, r_ in L)
     return clip(s, 0, 0, W, H) + (rect(0, 0, W, H) if frame else ""), X

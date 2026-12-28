@@ -8,6 +8,7 @@
 
 ```json
 [
+{"t":"2026-12-28T07:06:24Z","a":"M","c":"-","i":[["D","scripts/redraw/pitou_geo_3.py","埤頭地理112學年273張已上傳"],["D","docs/agent/PITOU_GEO112_TEXT_FIXES.json","答案30題與題幹選項修正(DB+快照)"],["T","scripts/redraw/","埤頭英語42、國文15"]]},
 {"t":"2026-12-28T06:41:44Z","a":"M","c":"-","i":[["D","scripts/redraw/pitou_geo_1.py","埤頭地理111學年重繪144張已上傳"],["D","docs/agent/PITOU_GEO111_TEXT_FIXES.json","答案更正9題(DB+快照)"],["W","scripts/redraw/","埤頭地理112學年275張"]]},
 {"t":"2026-12-28T05:47:40Z","a":"M","c":"-","i":[["D","scripts/redraw/pitou_hist_1.py","埤頭歷史 117 圖重畫／清理"],["D","scripts/redraw/pitou_civ_1.py","埤頭公民 39 圖重畫／清理"],["D","scripts/geohist.py","臺灣／中國／歐洲／世界歷史底圖元件"],["D","docs/agent/PITOU_SOC_TEXT_FIXES.json","答案 22、題幹 2、選項 2 更正"],["D","scripts/apply_redraw.py","snapshot 模式：更正檔同步 data/export"],["T","-","埤頭 地理 484／英語 42／國文 15"]]},
 {"t":"2026-12-28T01:32:36Z","a":"M","c":"-","i":[["D","scripts/redraw/pitou_earth_1.py","埤頭地科＋未分科 53 圖重畫"],["D","scripts/redraw/pitou_bio_1.py","埤頭生物 90 圖重畫／清理"],["D","scripts/geodraw.py","海岸線／縣市／板塊／天氣圖繪圖元件"],["D","docs/agent/PITOU_BIO_TEXT_FIXES.json","答案 11、題幹 1、選項 1 更正（含地科檔）"],["T","-","埤頭 歷史 133／公民 41／英語 42／國文 15／地理 484"]]},
