@@ -8,6 +8,7 @@
 
 ```json
 [
+{"t":"2026-12-28T13:11:02Z","a":"M","c":"-","i":[["D","docs/agent/FIGURE_EDGE_TRIM.json","圖緣殘字裁切 3287 張已上傳"],["D","docs/agent/FIGURE_LINE_TRIM.json","整行題文裁切 498 張已上傳"],["D","scripts/redraw/broken_1.py","整張截錯重畫重截 62 張"],["D","docs/agent/OTHER_FIG_TEXT_FIXES_1.json","答案 3 題、題幹 1 題"],["D","docs/agent/ROLLBACK_ASSET_30614.json","無關附圖撤 1 張"],["X","Supabase Storage assets","裁切完成，U 可恢復覆寫"],["T","-","其他學校低質感圖"]]},
 {"t":"2026-12-28T12:11:51Z","a":"M","c":"-","i":[["W","docs/agent/FIGURE_EDGE_TRIM.json","圖緣殘字裁切 3287 張上傳中"],["D","scripts/redraw/edge_manual.py","殘字手動處理 84 張已上傳"],["W","scripts/figure_leak.py","鄰題文字全量辨識中"],["X","Supabase Storage assets","U：裁切期間勿覆寫國中附圖"]]},
 {"t":"2026-12-28T07:36:27Z","a":"M","c":"-","i":[["D","scripts/redraw/pitou_lang_1.py","埤頭英語國文45張已上傳、12張保留"],["D","docs/agent/PITOU_LANG_TEXT_FIXES.json","答案5題與店名修正(DB+快照)"],["D","-","埤頭全科附圖完成"],["T","-","其他學校錯圖與低質感圖"]]},
 {"t":"2026-12-28T07:06:24Z","a":"M","c":"-","i":[["D","scripts/redraw/pitou_geo_3.py","埤頭地理112學年273張已上傳"],["D","docs/agent/PITOU_GEO112_TEXT_FIXES.json","答案31題與題幹選項修正(DB+快照)"],["T","scripts/redraw/","埤頭英語42、國文15"]]},
