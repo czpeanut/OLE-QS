@@ -2,7 +2,7 @@
 import math
 from figdraw import raw, tx, plot, chart, pie, save_svg, render, OUT, CSS
 G1, G2, G3 = "#f1f1f1", "#dcdcdc", "#b5b5b5"
-R = lambda v: f"{v:.1f}"
+R = lambda v: v if isinstance(v, str) else f"{v:.1f}"
 
 
 def path(d, fill="none", cls="", arrow=False, w=None): return f'<path class="l {cls}" style="fill:{fill}{f";stroke-width:{w}" if w else ""}" d="{d}"{" marker-end=" + chr(34) + "url(#a)" + chr(34) if arrow else ""}/>'

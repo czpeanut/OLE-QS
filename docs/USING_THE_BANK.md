@@ -212,6 +212,7 @@ data/export/
   顯示時保留成底線；轉純文字時可以改成「」或直接去掉標籤。只是留給學生作答的空格（＿＿＿）不會加標籤。
 - **畫線處**：原卷的底線、粗體不一定保留；題目問「畫線處」時請以原卷為準。
 - **附圖**：`images[].file`、`shared_images[].file`、`options[].image` 都是附圖檔名（相對路徑，例如 `doc_…/s1_8_f1.png`）。
+- **附圖大小**：各圖像素密度不同（多數 220 dpi，重畫或清理過的 363／440 dpi），印刷或排版請依 PNG 內的解析度（pHYs）換算實際大小：`寬(mm) = 像素 ÷ dpi × 25.4`；只接受 290～460，其餘數值或沒標的一律當 220。直接用像素決定大小，重畫過的圖會變成兩倍大。
   - 取得 PNG：`bank.image(file)` 回傳 bytes；或指令列 `oleqs_bank.py image <file> -o x.png`。
   - 經網站：`GET {OLEQS_SITE_URL}/api/assets/<file>`（路徑每段做 URL 編碼），帶 Cookie `oleqs_access=<sha256(通行碼)>`。
   - 直連 Storage：bucket `assets`，物件鍵是 `sha1(file)` 的前 2 碼／後 24 碼（`storage_key()`），
