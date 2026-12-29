@@ -1,4 +1,4 @@
-"""殘留題文修圖共用：規格 {檔名:{q,p,r 由原卷重裁} 或 {b:[x0,y0,x1,y1] 裁切, w:[[…]] 塗白（皆為現行圖的像素）}}"""
+"""殘留題文修圖共用：規格 {檔名:{q,p,r 由原卷重裁} 或 {b:[x0,y0,x1,y1] 裁切, w:[[…]] 塗白（皆為現行圖的像素），s 改以另一張為底}}"""
 import io, sys; from pathlib import Path
 sys.path[:0] = [str(Path(__file__).resolve().parents[1])]
 import source_crop as C; from figure_live import live; from PIL import Image, ImageDraw; from tag_png_dpi import tag
@@ -12,7 +12,7 @@ def make(f, v):
         o = C.labels; C.labels = lambda pg: o(pg) + [("A", C.fitz.Rect(w)) for w in v.get("w", [])]
         try: return C.rect_cell(v["q"], v["p"], v["r"]), C.DPI
         finally: C.labels = o
-    im = Image.open(src(f)); d = im.info.get("dpi", (220,))[0]; im = im.convert("RGB"); g = ImageDraw.Draw(im)
+    im = Image.open(src(v.get("s", f))); d = im.info.get("dpi", (220,))[0]; im = im.convert("RGB"); g = ImageDraw.Draw(im)
     for w in v.get("w", []): g.rectangle(w, fill="white")
     return C.trim(im.crop(v["b"]) if "b" in v else im), round(d) if d > 100 else 220
 def render(Z, files=None):
