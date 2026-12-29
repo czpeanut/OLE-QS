@@ -8,6 +8,7 @@
 
 ```json
 [
+{"t":"2026-12-29T03:45Z","a":"M","c":"bba8cbb8","i":[["D","scripts/figure_orient_all.py","方向掃描 50,306 張完成，無新橫放或顛倒"],["D","scripts/redraw/leftover_1.py","殘留題文附圖 12 張修正已上傳"],["D","docs/agent/ROLLBACK_ASSET_24045.json","無關附圖解除連結 1 張"],["T","out/figure_quality/grain.json","顆粒感重附圖約 2,300 張重畫"],["T","-","其餘附圖殘留題文複查"]]},
 {"t":"2026-12-28T17:28Z","a":"M","c":"-","i":[["D","scripts/normalize_figure_label.py","漏網圖號改如圖／附圖 1,526 題"],["X","docs/agent/FIGURE_LABEL_TEXT.json","多圖號題保留編號"]]},
 {"t":"2026-12-28T17:21Z","a":"M","c":"-","i":[["D","scripts/redraw/rotate_1.py","34 卷橫放附圖轉正裁切 158 張"],["D","scripts/redraw/rotate_2.py","同批截壞附圖重畫 66 張"],["D","docs/agent/ROTATE_TEXT_FIXES_1.json","轉正後更正答案與題文 32 題"],["D","docs/agent/LATEX_ESCAPE_FIXES.json","反斜線遺失算式還原 5 題（含高中 1）"],["W","scripts/figure_orient_all.py","其餘附圖方向掃描 39k/50k"]]},
 {"t":"2026-12-28T14:07:22Z","a":"M","c":"-","i":[["D","web/lib/assets.ts","排版改依PNG解析度換算印刷尺寸"],["D","scripts/tag_png_dpi.py","重畫圖1302張補363dpi標記"],["W","scripts/figure_clean.py","低質感圖清理成品約2萬張待上傳"],["B","web/lib/assets.ts","尺寸修正上線後才可上傳成品"],["X","Supabase Storage assets","U：覆寫附圖須保留pHYs"]]},
