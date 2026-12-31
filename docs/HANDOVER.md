@@ -8,7 +8,7 @@
 
 ```json
 [
-{"t":"2026-12-31T18:00:00+08:00","a":"M","c":"-","i":[["D","docs/agent/COARSE_FIGURES.json","粗糙附圖普查分類14756張"],["D","scripts/redraw/coarse_polish.json","自動精修3517張上線"],["W","scripts/redraw/coarse_recut.json","原卷高解析重裁1238張排隊上傳"],["W","scripts/redraw/redo_1..4.py","麻點嚴重附圖重繪95張排隊上傳"],["T","docs/agent/COARSE_FIGURES.json","tone類與精修未通過者續重繪"],["D","docs/agent/COARSE_TEXT_FIXES_1.json","補缺答案1題"]]},
+{"t":"2026-12-31T18:00:00+08:00","a":"M","c":"-","i":[["D","docs/agent/COARSE_FIGURES.json","粗糙附圖普查分類14756張"],["D","scripts/redraw/coarse_polish.json","自動精修3517張上線"],["W","scripts/redraw/coarse_recut.json","原卷高解析重裁1238張排隊上傳"],["W","scripts/redraw/redo_1..5.py","麻點嚴重附圖重繪121張排隊上傳"],["T","docs/agent/COARSE_FIGURES.json","tone類與精修未通過者續重繪"],["D","docs/agent/COARSE_TEXT_FIXES_1.json","補缺答案1題"]]},
 {"t":"2026-12-29T23:30:00+08:00","a":"M","c":"-","i":[["D","scripts/redraw/remnant_1..9","殘留題文／標號／裁錯頁附圖重裁上線"],["D","docs/agent/REMNANT_TEXT_FIXES_1..4.json","答案更正26題、高中題文2題"],["D","docs/agent/REMNANT_UNLINK_1,2.json","多餘或配錯附圖解除17張"],["D","docs/agent/SPLIT_GROUPS_1.json","誤併題組拆為5組"],["X","scripts/source_pdf.py","國中原卷PDF 4446份可直接下載重裁"],["B","docs/agent/OPT_DUP_NO_SOURCE.json","選項圖重複53題缺原卷"],["T","out/figure_quality/grain.json","低質感附圖改由原卷重裁或重畫"]]},
 {"t":"2026-12-29T03:45Z","a":"M","c":"bba8cbb8","i":[["D","scripts/figure_orient_all.py","方向掃描 50,306 張完成，無新橫放或顛倒"],["D","scripts/redraw/leftover_1.py","殘留題文附圖 12 張修正已上傳"],["D","docs/agent/ROLLBACK_ASSET_24045.json","無關附圖解除連結 1 張"],["T","out/figure_quality/grain.json","顆粒感重附圖約 2,300 張重畫"],["T","-","其餘附圖殘留題文複查"]]},
 {"t":"2026-12-28T17:28Z","a":"M","c":"-","i":[["D","scripts/normalize_figure_label.py","漏網圖號改如圖／附圖 1,526 題"],["X","docs/agent/FIGURE_LABEL_TEXT.json","多圖號題保留編號"]]},
