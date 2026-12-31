@@ -5,7 +5,7 @@ from pathlib import Path
 R = Path(__file__).resolve().parent.parent
 @lru_cache(None)
 def _sets():
-    g = json.loads((R / "docs/agent/FIGURE_REDRAW.json").read_text()); late = ("rotate_", "leftover_", "descreen_", "remnant_")   # 在清理（FIGURE_CLEANED）之後上傳的模組
+    g = json.loads((R / "docs/agent/FIGURE_REDRAW.json").read_text()); late = ("rotate_", "leftover_", "descreen_", "remnant_", "coarse_", "redo_")   # 在清理（FIGURE_CLEANED）之後上傳的模組
     return {f for m, L in g.items() if m.startswith(late) for f in L}, set(json.loads((R / "docs/agent/FIGURE_CLEANED.json").read_text()))
 def live(f):
     late, cl = _sets(); p = [R / "out/redraw/png" / f, R / "out/figs" / f]

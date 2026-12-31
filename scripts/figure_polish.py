@@ -12,7 +12,11 @@ def flatten(g):
 def polish(im, dpi=220, target=440):
     if float((cv2.cvtColor(im, cv2.COLOR_BGR2HSV)[:, :, 1] > 45).mean()) > .01: return None
     g = cv2.cvtColor(im, cv2.COLOR_BGR2GRAY); u = dpi / 220; h0 = np.bincount(g.ravel(), minlength=256); bg = int(np.argmax(np.convolve(h0, np.ones(5), "same")[150:]) + 150); info = {"bg": bg}
-    if bg < 246: g = flatten(g)
+    # 只有整張都是髒灰底（幾乎沒有純白、四邊也是灰、有顆粒雜訊）才轉白；圖中的灰色填色不能動
+    ed = np.concatenate([g[:3].ravel(), g[-3:].ravel(), g[:, :3].ravel(), g[:, -3:].ravel()]); pap = np.abs(g.astype(int) - bg) < 14; hp = (g.astype("f") - cv2.GaussianBlur(g.astype("f"), (0, 0), 2))[pap]
+    if bg < 246:
+        if bg > 165 and float((g > 250).mean()) < .02 and abs(float(np.median(ed)) - bg) < 16 and hp.std() > 1.2 and pap.mean() > .45: g = flatten(g); info["flat"] = 1
+        elif bg < 200: return None
     ink = (g < 150).astype("uint8"); H, W = g.shape; n, lb, st, ct = cv2.connectedComponentsWithStats(ink, connectivity=8); a = st[:, 4]; small = (a <= 10 * u * u) & (np.maximum(st[:, 2], st[:, 3]) <= 4.6 * u); small[0] = False; I = np.where(small)[0]; fill = None; q = g.copy(); big = (ink > 0) & ~small[lb]; wipe = np.zeros(g.shape, bool)
     if 0 < len(I) < 30000:
         x, y = ct[I, 0], ct[I, 1]; D = nn(x, y) / u; far = cv2.distanceTransform((~big).astype("uint8"), cv2.DIST_L2, 5)[y.astype(int), x.astype(int)] / u

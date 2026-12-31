@@ -20,11 +20,11 @@ with open(P, "a", encoding="utf-8") as h:
             if d0 >= 290: r["skip"] = "已高解析"
             elif m == "recut":
                 u = up(f)
-                if not u or u["sim"] < .9 or u["lost"] > .004: r["skip"] = "定位不穩"
+                if not u or u["sim"] < .97 or u["err"] > 40 or u["lost"] > .004: r["skip"] = f"定位不穩 {u and (u['sim'], u['err'])}"
                 else: o, d, r = u["im"], 360, {**r, **{k: v for k, v in u.items() if k != "im"}}
             else:
                 u = polish(a, d0)
-                if not u or u[2]["lost"] > .004: r["skip"] = "彩色" if not u else "筆畫流失"
+                if not u or u[2]["lost"] > .004: r["skip"] = "彩色或灰階填色" if not u else "筆畫流失"
                 else: o, d, r = u[0], u[1], {**r, **u[2]}
             if "skip" not in r:
                 b = o[4 * d // d0:-4 * d // d0, 4 * d // d0:-4 * d // d0] if m == "polish" else o; r["dmax"], r["dmean"] = (round(v, 1) for v in diff(a, b)); g = (o.max(2).astype(int) - o.min(2)).max() < 14; ok, e = cv2.imencode(".png", o[:, :, 0] if g else o, [cv2.IMWRITE_PNG_COMPRESSION, 9]); p = R / "out/redraw/png" / f; p.parent.mkdir(parents=True, exist_ok=True); p.write_bytes(tag(e.tobytes(), d)); r["kb"] = len(e) // 1024
