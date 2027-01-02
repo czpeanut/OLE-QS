@@ -8,6 +8,7 @@
 
 ```json
 [
+{"t":"2027-01-02T01:04:31Z","a":"M","c":"-","i":[["D","scripts/redraw/redo_9.py","粗糙圖重繪 142 張上線，含選項組 21"],["D","docs/agent/COARSE_TEXT_FIXES_6.json","答案更正 1"],["T","docs/agent/COARSE_FIGURES.json","候選 1730 之後未看"]]},
 {"t":"2027-01-01T16:49:41Z","a":"M","c":"-","i":[["D","scripts/redraw/redo_7.py","粗糙圖重繪 53 張上線"],["D","scripts/redraw/redo_8.py","粗糙圖重繪 63 張上線，含空白圖 2、倒置圖 1"],["D","scripts/figure_dots.py","精修誤清點線補回 1425 張"],["D","docs/agent/COARSE_TEXT_FIXES_5.json","答案更正 3、補答案 2、題幹 2"],["T","docs/agent/COARSE_FIGURES.json","候選 1330 之後未看"]]},
 {"t":"2026-12-31T18:00:00+08:00","a":"M","c":"-","i":[["D","docs/agent/COARSE_FIGURES.json","粗糙附圖普查分類14756張"],["D","scripts/redraw/coarse_polish.json","自動精修3517張上線"],["D","scripts/redraw/coarse_recut.json","原卷高解析重裁1238張上線"],["D","scripts/redraw/redo_1..6.py","麻點嚴重附圖重繪146張上線"],["T","docs/agent/COARSE_FIGURES.json","tone類與精修未通過者續重繪"],["D","docs/agent/COARSE_TEXT_FIXES_1..3.json","補缺答案3題"]]},
 {"t":"2026-12-29T23:30:00+08:00","a":"M","c":"-","i":[["D","scripts/redraw/remnant_1..9","殘留題文／標號／裁錯頁附圖重裁上線"],["D","docs/agent/REMNANT_TEXT_FIXES_1..4.json","答案更正26題、高中題文2題"],["D","docs/agent/REMNANT_UNLINK_1,2.json","多餘或配錯附圖解除17張"],["D","docs/agent/SPLIT_GROUPS_1.json","誤併題組拆為5組"],["X","scripts/source_pdf.py","國中原卷PDF 4446份可直接下載重裁"],["B","docs/agent/OPT_DUP_NO_SOURCE.json","選項圖重複53題缺原卷"],["T","out/figure_quality/grain.json","低質感附圖改由原卷重裁或重畫"]]},
